@@ -836,6 +836,9 @@ function confirmRemovePriority() {
         if (props.customer) props.customer.is_priority = false
         showToast('已移出重点')
         emit('updated')
+        // 取消重点后该客户已不属于当前列表语境，关闭面板：
+        // 避免用户在过期上下文里继续操作（如登记到店会再次自动标重点，等于撤销刚才的移除）
+        close()
       } catch (e) {
         showToast(e.message || '操作失败')
       }

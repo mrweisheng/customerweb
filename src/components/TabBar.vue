@@ -64,9 +64,7 @@ function switchTab(path) {
   left: 0;
   right: 0;
   height: 68px;
-  background: color-mix(in srgb, var(--bloom-canvas) 92%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--bloom-canvas);
   border-top: 1px solid var(--bloom-rule);
   display: flex;
   align-items: center;

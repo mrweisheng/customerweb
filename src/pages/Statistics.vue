@@ -1132,9 +1132,7 @@ onUnmounted(() => {
 @media (min-width: 1024px) { .stats-hero-h1 { font-size: 30px; } }
 
 .card {
-  background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: var(--bloom-surface);
   border: 1px solid var(--border-glass);
   border-radius: 16px;
   padding: 16px;
