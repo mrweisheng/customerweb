@@ -80,6 +80,63 @@
       <div class="bento-trend-text flat">待回访优先</div>
     </div>
 
+    <!-- 月度业绩：当月线索 + 分业务成交逐单（有服务群显示群名，无则显示 日期短码/姓名） -->
+    <div class="card perf-card s12">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="title-chip ti-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span>
+          月度业绩
+        </div>
+        <div class="dt-month">
+          <div class="dt-month-btn" @click="shiftPerfMonth(-1)">‹</div>
+          <div class="dt-month-text">{{ perfMonthText }}</div>
+          <div class="dt-month-btn" :class="{ disabled: perfMonthIsCurrent }" @click="shiftPerfMonth(1)">›</div>
+        </div>
+      </div>
+
+      <div class="perf-overview">
+        <div class="perf-kpi">
+          <div class="perf-kpi-val">{{ formatNumber(perfLeads) }}</div>
+          <div class="perf-kpi-lbl">加线索</div>
+        </div>
+        <div class="perf-kpi">
+          <div class="perf-kpi-val">{{ formatNumber(totalCustomers) }}</div>
+          <div class="perf-kpi-lbl">累计客户</div>
+        </div>
+        <div class="perf-kpi">
+          <div class="perf-kpi-val">{{ perfDealCount }}</div>
+          <div class="perf-kpi-lbl">成交单数</div>
+        </div>
+        <div class="perf-kpi">
+          <div class="perf-kpi-val">{{ perfCustomerCount }}</div>
+          <div class="perf-kpi-lbl">成交客户</div>
+        </div>
+      </div>
+
+      <div class="perf-loading" v-if="perfLoading">加载中…</div>
+      <div v-else class="perf-groups">
+        <div class="perf-group" v-for="g in perfGroups" :key="g.key" :class="'pg-' + g.key">
+          <div class="perf-group-head">
+            <span class="perf-group-name">{{ g.label }}</span>
+            <span class="perf-group-count">{{ g.deals.length }} 单</span>
+          </div>
+          <div v-if="g.deals.length" class="perf-list">
+            <div class="perf-row" v-for="d in g.deals" :key="d.id" @click="onDealRowTap(d)">
+              <div class="perf-row-main">
+                <span class="perf-name" :class="{ 'is-fallback': !hasServiceGroup(d) }">{{ perfDealLabel(d) }}</span>
+                <span class="perf-date">{{ perfDealDate(d) }}</span>
+              </div>
+              <div class="perf-row-sub">
+                <span class="perf-desc">{{ dealDesc(d) }}</span>
+                <span class="perf-amount" v-if="d.amount !== null && d.amount !== undefined">¥{{ formatAmount(d.amount) }}</span>
+              </div>
+            </div>
+          </div>
+          <div v-else class="perf-empty">该月暂无{{ g.label }}成交</div>
+        </div>
+      </div>
+    </div>
+
     <!-- 客户趋势（8 栏）+ 每日新增（4 栏）同行等高 -->
     <div class="card chart-trend s8 card-trend">
         <div class="card-header">
@@ -412,6 +469,8 @@ const compareBars = ref({ lastMonth: 0, month: 0 })
 const monthTrendText = ref('—')
 const monthTrendDir = ref('flat')
 const historyTrendText = ref('累计增长中')
+// 累计客户总数（范围口径）：月度业绩卡片复用，避免重复请求 /stats
+const totalCustomers = ref(0)
 
 function formatNumber(n) {
   if (n === null || n === undefined || Number.isNaN(n)) return '0'
@@ -777,6 +836,85 @@ async function loadMonthData() {
   }
 }
 
+// ── 月度业绩（默认上月，可左右切换）─────────────────────
+// 线索数按 lead_date 汇总（与日历/趋势同口径）；成交按 deal_time 取当月明细。
+// 每单优先展示服务群名称，未填群名时降级为「日期短码/客户姓名」（如 1106/jack）。
+function ymString(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+function previousYM() {
+  const d = new Date()
+  return ymString(new Date(d.getFullYear(), d.getMonth() - 1, 1))
+}
+const perfMonth = ref(previousYM())
+const perfLeads = ref(0)
+const perfDeals = ref([])
+const perfLoading = ref(false)
+let perfSeq = 0
+
+const perfMonthIsCurrent = computed(() => perfMonth.value >= currentYM())
+const perfMonthText = computed(() => {
+  const [y, m] = perfMonth.value.split('-').map(Number)
+  let suffix = ''
+  if (perfMonth.value === currentYM()) suffix = '（本月）'
+  else if (perfMonth.value === previousYM()) suffix = '（上月）'
+  return `${y}年${m}月${suffix}`
+})
+
+const PERF_GROUPS = [
+  { key: 'plate', label: '两地牌' },
+  { key: 'vehicle', label: '车辆' },
+  { key: 'comprehensive', label: '综合' },
+  { key: 'hk_migration', label: '香港移民' },
+]
+const perfGroups = computed(() =>
+  PERF_GROUPS.map((g) => ({ ...g, deals: perfDeals.value.filter((d) => d.deal_type === g.key) }))
+)
+const perfDealCount = computed(() => perfDeals.value.length)
+const perfCustomerCount = computed(() => new Set(perfDeals.value.map((d) => d.customer_id)).size)
+
+function hasServiceGroup(d) {
+  return !!(d.service_group && String(d.service_group).trim())
+}
+function perfDealLabel(d) {
+  if (hasServiceGroup(d)) return String(d.service_group).trim()
+  const lead = leadDateShort(d.lead_date)
+  return lead ? `${lead}/${d.customer_name || ''}` : (d.customer_name || '未命名客户')
+}
+function perfDealDate(d) {
+  return d.deal_time ? String(d.deal_time).slice(5).replace('-', '/') : ''
+}
+
+function shiftPerfMonth(delta) {
+  if (delta > 0 && perfMonthIsCurrent.value) return // 不允许切到未来月份
+  const [y, m] = perfMonth.value.split('-').map(Number)
+  const d = new Date(y, m - 1 + delta, 1)
+  perfMonth.value = ymString(d)
+  loadPerformance()
+}
+
+async function loadPerformance() {
+  const seq = ++perfSeq
+  const [year, month] = perfMonth.value.split('-').map(Number)
+  perfLoading.value = true
+  try {
+    const [calRes, dealsRes] = await Promise.all([
+      api.get('/customers/calendar', { params: scopeParams({ year, month }) }),
+      api.get('/customers/deal-list', { params: scopeParams({ month: perfMonth.value }) }),
+    ])
+    if (seq !== perfSeq) return
+    perfLeads.value = (calRes.days || []).reduce((sum, d) => sum + (d.count || 0), 0)
+    perfDeals.value = (Array.isArray(dealsRes) ? dealsRes : []).map((d) => ({
+      ...d,
+      lead_date_short: leadDateShort(d.lead_date),
+    }))
+  } catch (e) {
+    if (seq === perfSeq) showToast(e.message || '加载月度业绩失败')
+  } finally {
+    if (seq === perfSeq) perfLoading.value = false
+  }
+}
+
 // ── 编辑面板（明细行点击打开；is_priority 按业务规则推定，面板内列表为准）──
 const showDetailPanel = ref(false)
 const activeCustomer = ref({})
@@ -816,7 +954,7 @@ function onVisitRowTap(v) {
 
 // ── 数据加载 ────────────────────────────────────────────
 async function loadAll() {
-  await Promise.all([loadStats(), loadTrend(), loadDealStats(), loadCalendar(), loadMonthData(), loadDailyAdditions()])
+  await Promise.all([loadStats(), loadTrend(), loadDealStats(), loadCalendar(), loadMonthData(), loadDailyAdditions(), loadPerformance()])
 }
 
 async function loadStats() {
@@ -849,6 +987,7 @@ async function loadStats() {
     monthTrendText.value = mTrendText
     monthTrendDir.value = mTrendDir
     historyTrendText.value = historyText
+    totalCustomers.value = totalCount
 
     animateBigNumbers({ history: totalCount, lastMonth: lastMonthTotal, month: monthCount, priority: priorityCount })
   } catch (e) {
@@ -1017,6 +1156,7 @@ function refreshAfterPanelUpdate() {
   loadStats()
   loadDealStats()
   loadMonthData()
+  loadPerformance()
 }
 
 // ── 生命周期 ────────────────────────────────────────────
@@ -1335,6 +1475,49 @@ onUnmounted(() => {
 .name-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
 .name-chip:hover b { color: inherit; }
 .name-chip.more { color: var(--text-tertiary); cursor: pointer; border-style: dashed; }
+
+/* ── 月度业绩 ── */
+.perf-card .card-header { margin-bottom: 12px; gap: 10px; }
+.perf-card .card-title { flex-shrink: 0; }
+.perf-card .dt-month { flex-shrink: 0; }
+.perf-overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+.perf-kpi { background: var(--bg-primary); border-radius: 11px; padding: 12px 10px; text-align: center; }
+.perf-kpi-val { font-size: 22px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
+.perf-kpi-lbl { margin-top: 4px; font-size: 10.5px; font-weight: 600; color: var(--text-secondary); }
+.perf-loading { padding: 18px 0; text-align: center; font-size: 13px; color: var(--text-tertiary); }
+.perf-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.perf-group { background: var(--bg-primary); border-radius: 12px; padding: 12px; min-width: 0; }
+.perf-group-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.perf-group-name { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.perf-group-name::before { content: ''; width: 8px; height: 8px; border-radius: 3px; background: #AF52DE; }
+.perf-group.pg-vehicle .perf-group-name::before { background: #007AFF; }
+.perf-group.pg-comprehensive .perf-group-name::before { background: #34C759; }
+.perf-group.pg-hk_migration .perf-group-name::before { background: #FF9500; }
+.perf-group-count { font-size: 11px; font-weight: 700; color: var(--text-secondary); background: var(--surface); border-radius: 99px; padding: 2px 8px; }
+.perf-list { display: flex; flex-direction: column; max-height: 240px; overflow-y: auto; }
+.perf-row { padding: 8px 4px; border-bottom: 1px solid var(--border-glass); cursor: pointer; }
+.perf-row:last-child { border-bottom: none; }
+.perf-row:active { background: var(--bg-hover); }
+.perf-row-main { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.perf-name { font-size: 13px; font-weight: 700; color: var(--text-primary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perf-name.is-fallback { color: var(--text-secondary); font-weight: 600; }
+.perf-date { font-size: 10.5px; font-weight: 700; color: var(--text-tertiary); flex-shrink: 0; }
+.perf-row-sub { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.perf-desc { font-size: 11.5px; color: var(--text-secondary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perf-amount { font-size: 11.5px; font-weight: 800; color: #EA580C; flex-shrink: 0; }
+.perf-empty { padding: 10px 4px; font-size: 11.5px; color: var(--text-tertiary); }
+
+@media (max-width: 1023px) {
+  .perf-overview { grid-template-columns: repeat(2, 1fr); }
+  .perf-groups { grid-template-columns: 1fr; }
+  .perf-list { max-height: none; }
+}
+@media (max-width: 380px) {
+  .perf-card .card-header { flex-wrap: wrap; }
+}
+@media (min-width: 1024px) {
+  .perf-row:hover { background: var(--bg-hover); border-radius: 8px; }
+}
 
 /* ── 成交统计 ── */
 .deal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
