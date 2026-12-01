@@ -14,16 +14,34 @@
     </div>
 
     <nav class="sidebar-nav">
+      <!-- 单一高亮块：跟随选中项平移；内部反色文字随块反向位移，保证滑动全程文字可读 -->
       <div
-        v-for="tab in tabs"
+        class="sidebar-active-pill"
+        :class="{ ready: pillReady }"
+        :style="{ transform: `translateY(${pillY}px)`, height: pillHeight + 'px' }"
+        aria-hidden="true"
+      >
+        <div
+          class="sidebar-active-ghost"
+          :class="{ ready: pillReady }"
+          :style="{ transform: `translateY(${-pillY}px)` }"
+        >
+          <div v-for="tab in tabs" :key="'ghost-' + tab.path" class="sidebar-item ghost-item" :class="{ active: currentRoute === tab.path }">
+            <div class="sidebar-icon" v-html="tab.icon"></div>
+            <div class="sidebar-text">{{ tab.text }}</div>
+          </div>
+        </div>
+      </div>
+      <div
+        v-for="(tab, i) in tabs"
         :key="tab.path"
+        :ref="(el) => setItemRef(el, i)"
         class="sidebar-item"
         :class="{ active: currentRoute === tab.path }"
         @click="switchTab(tab.path)"
       >
         <div class="sidebar-icon" v-html="tab.icon"></div>
         <div class="sidebar-text">{{ tab.text }}</div>
-        <div v-if="currentRoute === tab.path" class="sidebar-active-bar"></div>
       </div>
     </nav>
 
@@ -55,7 +73,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { getUserInfo } from '../utils/auth'
 import { useScope } from '../composables/useScope'
@@ -100,10 +118,32 @@ const tabs = [
 
 const currentRoute = computed(() => route.path)
 
+// ── 滑动高亮块：用真实 DOM 位置定位，避免写死菜单高度/间距 ──
+const itemEls = ref([])
+const pillY = ref(0)
+const pillHeight = ref(44)
+const pillReady = ref(false)
+
+const activeIndex = computed(() => tabs.findIndex((t) => t.path === currentRoute.value))
+
+function setItemRef(el, i) {
+  if (el) itemEls.value[i] = el
+}
+
+function syncPill() {
+  const el = itemEls.value[activeIndex.value]
+  if (!el) return
+  pillY.value = el.offsetTop
+  pillHeight.value = el.offsetHeight
+}
+
 function switchTab(path) {
   if (route.path === path) return
   router.push(path)
 }
+
+// 路由变化后等 DOM 更新，再让高亮块滑到新位置
+watch(currentRoute, () => nextTick(syncPill))
 
 function onScopeChange(e) {
   const v = e.target.value
@@ -112,6 +152,16 @@ function onScopeChange(e) {
 
 onMounted(() => {
   if (isAdmin.value) loadUsers()
+  nextTick(() => {
+    syncPill()
+    // 首帧先定位再显形，避免从顶部滑入
+    requestAnimationFrame(() => { pillReady.value = true })
+  })
+  window.addEventListener('resize', syncPill)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', syncPill)
 })
 </script>
 
@@ -173,15 +223,78 @@ onMounted(() => {
 }
 
 .sidebar-nav {
+  --nav-pad-y: 16px;
+  --nav-pad-x: 12px;
+  --nav-gap: 4px;
+  --pill-dur: 0.46s;
+  --pill-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 16px 12px;
+  gap: var(--nav-gap);
+  padding: var(--nav-pad-y) var(--nav-pad-x);
+}
+
+/* 移动高亮块：位于菜单项上方，用 transform 平移，不触发重排 */
+.sidebar-active-pill {
+  position: absolute;
+  left: var(--nav-pad-x);
+  right: var(--nav-pad-x);
+  top: 0;
+  height: 44px;
+  border-radius: var(--bloom-r-2);
+  background: var(--bloom-ink);
+  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+}
+
+.sidebar-active-pill.ready {
+  opacity: 1;
+  transition:
+    transform var(--pill-dur) var(--pill-ease),
+    height 0.3s var(--pill-ease),
+    opacity 0.2s ease;
+}
+
+/* 反色文字层：整体与高亮块反向平移，保证和真实菜单项始终对齐；
+   只有落在高亮块内的部分可见，滑过谁谁就自动变浅色 */
+.sidebar-active-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: var(--nav-pad-y) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nav-gap);
+  will-change: transform;
+}
+
+.sidebar-active-ghost.ready {
+  transition: transform var(--pill-dur) var(--pill-ease);
+}
+
+.sidebar-active-ghost .ghost-item {
+  color: var(--bloom-canvas);
+  background: transparent;
+  pointer-events: none;
+  transition: none;
+}
+
+.sidebar-active-ghost .ghost-item.active {
+  color: var(--bloom-canvas);
+  font-weight: 600;
+  background: transparent;
 }
 
 .sidebar-item {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -191,20 +304,25 @@ onMounted(() => {
   font-size: 14px;
   font-weight: 500;
   color: var(--bloom-ink-2);
+  background: transparent;
   cursor: pointer;
   transition: background var(--bloom-t-fast) var(--bloom-ease-out), color var(--bloom-t-fast) var(--bloom-ease-out);
 }
 
-.sidebar-item:hover {
+.sidebar-item:hover:not(.active) {
   background: var(--bloom-surface-hover);
   color: var(--bloom-ink);
 }
 
 .sidebar-item.active {
-  background: var(--bloom-ink);
-  color: var(--bloom-canvas);
+  color: var(--bloom-ink);
+  background: transparent;
+  font-weight: 600;
 }
-.sidebar-item.active :deep(svg) { color: var(--bloom-canvas); }
+
+.sidebar-item.active:hover {
+  background: transparent;
+}
 
 .sidebar-icon {
   width: 20px;
@@ -224,7 +342,11 @@ onMounted(() => {
   letter-spacing: 0.3px;
 }
 
-.sidebar-active-bar { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-active-pill.ready { transition: opacity 0.15s ease; }
+  .sidebar-active-ghost.ready { transition: none; }
+  .sidebar-item.active { transition: background var(--bloom-t-fast) var(--bloom-ease-out); }
+}
 
 .sidebar-footer {
   padding: 16px 18px;
