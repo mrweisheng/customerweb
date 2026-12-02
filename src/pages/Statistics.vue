@@ -923,7 +923,7 @@ async function loadPerformance() {
 
 // ── 文字版月报（直接复制到微信）─────────────────────────
 // 格式：2026年11月： / 加线索：489（截止20261202总数6340） / 成交高才*2：...
-// 每单：日期短码 + 姓名 + 空格 + 业务内容（车牌按 口岸+期现牌+车牌号 拼接）
+// 每单：优先输出服务群名称；没有群名才回退到 日期短码+姓名+空格+业务内容
 const PERF_TEXT_GROUPS = [
   { key: 'hk_migration', label: '成交高才' },
   { key: 'vehicle', label: '成交车辆' },
@@ -942,6 +942,9 @@ function perfTextDetail(d) {
 }
 
 function perfTextLine(d) {
+  // 成交归属以服务群为准：有群名直接输出群名，不再自行拼接
+  if (hasServiceGroup(d)) return String(d.service_group).trim()
+  // 没有群名才回退到「日期短码 + 姓名 + 空格 + 业务内容」
   const lead = leadDateShort(d.lead_date)
   const name = d.customer_name || ''
   const detail = perfTextDetail(d)
