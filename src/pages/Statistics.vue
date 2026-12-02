@@ -965,7 +965,14 @@ function buildPerformanceText() {
     `加线索：${perfLeads.value}（截止${todayCompact()}总数${totalCustomers.value}）`,
   ]
   for (const g of PERF_TEXT_GROUPS) {
-    const deals = perfDeals.value.filter((d) => d.deal_type === g.key)
+    const deals = perfDeals.value
+      .filter((d) => d.deal_type === g.key)
+      // 月报按成交时间正序（早 → 晚），与手工月报习惯一致
+      .sort((a, b) => {
+        const at = a.deal_time || '9999-12-31'
+        const bt = b.deal_time || '9999-12-31'
+        return String(at).localeCompare(String(bt)) || String(a.created_at || '').localeCompare(String(b.created_at || ''))
+      })
     if (!deals.length) continue
     lines.push(`${g.label}*${deals.length}：`)
     for (const d of deals) lines.push(perfTextLine(d))
