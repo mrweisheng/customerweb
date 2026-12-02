@@ -87,10 +87,16 @@
           <span class="title-chip ti-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span>
           月度业绩
         </div>
-        <div class="dt-month">
-          <div class="dt-month-btn" @click="shiftPerfMonth(-1)">‹</div>
-          <div class="dt-month-text">{{ perfMonthText }}</div>
-          <div class="dt-month-btn" :class="{ disabled: perfMonthIsCurrent }" @click="shiftPerfMonth(1)">›</div>
+        <div class="perf-head-right">
+          <button class="perf-copy-btn" :disabled="perfLoading" @click="copyPerformanceText" title="生成可直接粘贴的文字版月报">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            复制文字版
+          </button>
+          <div class="dt-month">
+            <div class="dt-month-btn" @click="shiftPerfMonth(-1)">‹</div>
+            <div class="dt-month-text">{{ perfMonthText }}</div>
+            <div class="dt-month-btn" :class="{ disabled: perfMonthIsCurrent }" @click="shiftPerfMonth(1)">›</div>
+          </div>
         </div>
       </div>
 
@@ -915,6 +921,77 @@ async function loadPerformance() {
   }
 }
 
+// ── 文字版月报（直接复制到微信）─────────────────────────
+// 格式：2026年11月： / 加线索：489（截止20261202总数6340） / 成交高才*2：...
+// 每单：日期短码 + 姓名 + 空格 + 业务内容（车牌按 口岸+期现牌+车牌号 拼接）
+const PERF_TEXT_GROUPS = [
+  { key: 'hk_migration', label: '成交高才' },
+  { key: 'vehicle', label: '成交车辆' },
+  { key: 'plate', label: '成交两地牌' },
+  { key: 'comprehensive', label: '成交综合' },
+]
+
+function perfTextDetail(d) {
+  if (d.deal_type === 'plate') {
+    return [d.port, d.plate_kind, d.plate_number].filter(Boolean).join('')
+  }
+  if (d.deal_type === 'vehicle') {
+    return d.vehicle_desc || d.vin || d.remark || ''
+  }
+  return d.vehicle_desc || d.remark || ''
+}
+
+function perfTextLine(d) {
+  const lead = leadDateShort(d.lead_date)
+  const name = d.customer_name || ''
+  const detail = perfTextDetail(d)
+  const head = `${lead}${name}`
+  return detail ? `${head} ${detail}` : head
+}
+
+function todayCompact() {
+  const d = new Date()
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`
+}
+
+function buildPerformanceText() {
+  const [y, m] = perfMonth.value.split('-').map(Number)
+  const lines = [
+    `${y}年${m}月：`,
+    `加线索：${perfLeads.value}（截止${todayCompact()}总数${totalCustomers.value}）`,
+  ]
+  for (const g of PERF_TEXT_GROUPS) {
+    const deals = perfDeals.value.filter((d) => d.deal_type === g.key)
+    if (!deals.length) continue
+    lines.push(`${g.label}*${deals.length}：`)
+    for (const d of deals) lines.push(perfTextLine(d))
+  }
+  return lines.join('\n')
+}
+
+async function copyPerformanceText() {
+  if (perfLoading.value) return
+  const text = buildPerformanceText()
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text)
+    } else {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      document.body.removeChild(ta)
+    }
+    showToast('文字版已复制，可直接粘贴')
+  } catch (_) {
+    showToast('复制失败，请手动选取')
+  }
+}
+
 // ── 编辑面板（明细行点击打开；is_priority 按业务规则推定，面板内列表为准）──
 const showDetailPanel = ref(false)
 const activeCustomer = ref({})
@@ -1480,6 +1557,19 @@ onUnmounted(() => {
 .perf-card .card-header { margin-bottom: 12px; gap: 10px; }
 .perf-card .card-title { flex-shrink: 0; }
 .perf-card .dt-month { flex-shrink: 0; }
+.perf-head-right { display: flex; align-items: center; gap: 8px; }
+.perf-copy-btn {
+  height: 32px; padding: 0 10px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid var(--border-glass);
+  background: var(--bg-primary); color: var(--text-secondary);
+  font-family: inherit; font-size: 11.5px; font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.perf-copy-btn svg { width: 13px; height: 13px; }
+.perf-copy-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border-glass); }
+.perf-copy-btn:disabled { opacity: 0.45; cursor: default; }
 .perf-overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
 .perf-kpi { background: var(--bg-primary); border-radius: 11px; padding: 12px 10px; text-align: center; }
 .perf-kpi-val { font-size: 22px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
@@ -1508,12 +1598,11 @@ onUnmounted(() => {
 .perf-empty { padding: 10px 4px; font-size: 11.5px; color: var(--text-tertiary); }
 
 @media (max-width: 1023px) {
+  .perf-card .card-header { flex-wrap: wrap; }
+  .perf-head-right { width: 100%; justify-content: space-between; }
   .perf-overview { grid-template-columns: repeat(2, 1fr); }
   .perf-groups { grid-template-columns: 1fr; }
   .perf-list { max-height: none; }
-}
-@media (max-width: 380px) {
-  .perf-card .card-header { flex-wrap: wrap; }
 }
 @media (min-width: 1024px) {
   .perf-row:hover { background: var(--bg-hover); border-radius: 8px; }
