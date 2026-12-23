@@ -57,7 +57,7 @@
     <!-- 设置列表 -->
     <div class="menu-list">
       <!-- 外观模式 -->
-      <div class="menu-item band band-indigo">
+      <div class="menu-item band band-lavender">
         <div class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
         <div class="menu-text">外观</div>
         <div class="appearance-seg">
@@ -298,7 +298,6 @@ onMounted(() => {
   position: absolute; left: 0; top: 0; bottom: 0;
   width: 4px;
 }
-.band.band-indigo::before { background: var(--bloom-indigo, #5856D6); }
 .band.band-sky::before    { background: var(--bloom-sky); }
 .band.band-sun::before    { background: var(--bloom-sun); }
 .band.band-coral::before  { background: var(--bloom-coral); }
@@ -312,7 +311,6 @@ onMounted(() => {
   background: var(--bloom-canvas-tint); color: var(--bloom-ink-2);
 }
 .menu-icon svg { width: 18px; height: 18px; }
-.band.band-indigo .menu-icon { background: rgba(88, 86, 214, 0.12); color: #5856D6; }
 .band.band-sky .menu-icon    { background: var(--bloom-sky-soft); color: var(--bloom-sky-ink); }
 .band.band-sun .menu-icon    { background: var(--bloom-sun-soft); color: var(--bloom-sun-ink); }
 .band.band-coral .menu-icon  { background: var(--bloom-coral-soft); color: var(--bloom-coral-ink); }

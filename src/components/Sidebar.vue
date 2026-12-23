@@ -2,9 +2,12 @@
   <aside class="sidebar">
     <div class="sidebar-brand">
       <div class="sidebar-brand-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+          <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+          <circle cx="9" cy="10.8" r="2.2"></circle>
+          <path d="M5.8 16.2c.5-1.9 1.8-2.8 3.2-2.8s2.7.9 3.2 2.8"></path>
+          <line x1="15" y1="10" x2="19" y2="10"></line>
+          <line x1="15" y1="13.4" x2="19" y2="13.4"></line>
         </svg>
       </div>
       <div class="sidebar-brand-text">
@@ -190,7 +193,7 @@ onBeforeUnmount(() => {
 .sidebar-brand-icon {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--bloom-r-3);
   background: var(--bloom-coral);
   color: var(--bloom-ink-on-accent);
   display: flex;
@@ -205,8 +208,8 @@ onBeforeUnmount(() => {
 }
 
 .sidebar-brand-title {
-  font-family: "Noto Serif SC", Georgia, serif;
-  font-size: 22px;
+  font-family: var(--bloom-font-display);
+  font-size: var(--bloom-fs-h3);
   font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--bloom-ink);
@@ -214,8 +217,8 @@ onBeforeUnmount(() => {
 }
 
 .sidebar-brand-sub {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 10.5px;
+  font-family: var(--bloom-font-mono);
+  font-size: var(--bloom-fs-xs);
   color: var(--bloom-ink-3);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -245,7 +248,7 @@ onBeforeUnmount(() => {
   height: 44px;
   border-radius: var(--bloom-r-2);
   background: var(--bloom-ink);
-  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--bloom-shadow-md);
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
@@ -301,7 +304,7 @@ onBeforeUnmount(() => {
   padding: 0 14px;
   height: 44px;
   border-radius: var(--bloom-r-2);
-  font-size: 14px;
+  font-size: var(--bloom-fs-body);
   font-weight: 500;
   color: var(--bloom-ink-2);
   background: transparent;
@@ -338,7 +341,7 @@ onBeforeUnmount(() => {
 }
 
 .sidebar-text {
-  font-size: 14px;
+  font-size: var(--bloom-fs-body);
   letter-spacing: 0.3px;
 }
 
@@ -368,7 +371,7 @@ onBeforeUnmount(() => {
 .sidebar-avatar {
   width: 32px;
   height: 32px;
-  border-radius: 12px;
+  border-radius: var(--bloom-r-3);
   background: var(--bloom-canvas-tint);
   color: var(--bloom-ink-2);
   display: flex;
@@ -383,7 +386,7 @@ onBeforeUnmount(() => {
 }
 
 .sidebar-user-name {
-  font-size: 13.5px;
+  font-size: var(--bloom-fs-body);
   font-weight: 600;
   color: var(--bloom-ink);
   white-space: nowrap;
@@ -393,13 +396,13 @@ onBeforeUnmount(() => {
 
 .sidebar-user-role {
   margin-top: 2px;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 10px;
+  font-family: var(--bloom-font-mono);
+  font-size: var(--bloom-fs-xs);
   color: var(--bloom-ink-3);
 }
 
 .sidebar-scope {
-  border: 1px dashed rgba(255, 107, 71, 0.32);
+  border: 1px dashed var(--bloom-coral-line);
   border-radius: var(--bloom-r-2);
   padding: 8px 10px;
   background: var(--bloom-coral-soft);
@@ -408,10 +411,10 @@ onBeforeUnmount(() => {
 .scope-label {
   display: block;
   margin-bottom: 4px;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 10px;
+  font-family: var(--bloom-font-mono);
+  font-size: var(--bloom-fs-xs);
   font-weight: 700;
-  color: var(--bloom-coral);
+  color: var(--bloom-coral-ink);
   letter-spacing: 0.06em;
 }
 
@@ -422,7 +425,7 @@ onBeforeUnmount(() => {
   outline: none;
   background: transparent;
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--bloom-fs-xs);
   font-weight: 600;
   color: var(--bloom-ink);
   cursor: pointer;
@@ -439,7 +442,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--bloom-rule);
   background: var(--bloom-surface);
   color: var(--bloom-ink-2);
-  font-size: 13px;
+  font-size: var(--bloom-fs-sm);
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
@@ -450,7 +453,7 @@ onBeforeUnmount(() => {
 
 .sidebar-version {
   padding: 0 4px;
-  font-size: 11px;
+  font-size: var(--bloom-fs-xs);
   color: var(--bloom-ink-3);
   letter-spacing: 0.5px;
 }

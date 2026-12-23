@@ -1,104 +1,180 @@
 /* ============================================================
-   Bloom 设计系统底座（叠加在 global.css 的 iOS 令牌之上）
-   不替换任何现有变量，仅新增 --bloom-* / .btn-bloom-* / .tag-bloom-* /
-   .blob-* 等；保证旧组件 0 影响
+   Bloom 设计系统底座 —— 全站唯一的令牌来源
+   ------------------------------------------------------------
+   v3 变更（对齐 prototype-v2/tokens.css）：
+   1. global.css 里的 iOS 遗留变量（--primary / --text-primary …）全部改为引用本文件，
+      不再各自写死颜色 —— 两套令牌并存的局面到此结束。
+   2. 每个彩色提供 base / soft / ink / line 四个变量：
+      base 只用于色块与图形，文字一律用 ink（浅底 + 深字）。
+   3. --bloom-ink-on-accent 由「近白」改为「深墨」：彩色实心块上不再放白字
+      （原珊瑚底白字仅 2.66:1；深墨 on 珊瑚 6.4:1、on 薄荷 6.5:1、on 日光黄 11.5:1）。
+   4. 所有文字/背景组合 ≥ 4.5:1（AA），--bloom-ink-4 与图形边界 ≥ 3:1。
+   5. 字号 / 圆角 / 间距 / 阴影 / 焦点环全部走阶梯，组件内禁止写散值。
    ============================================================ */
 
 :root {
-  /* Canvas 暖奶白画布 —— 暖底替代冷灰 */
-  --bloom-canvas:        #FBF5EC;
-  --bloom-canvas-tint:   #F4ECD8;
-  --bloom-surface:       #FFFFFF;
-  --bloom-surface-tinted:#FFF7E8;
-  --bloom-surface-hover: #F2E9D5;
+  /* ── 画布与表面 ─────────────────────────────────────── */
+  --bloom-canvas:         #FBF5EC;   /* 页面底 */
+  --bloom-canvas-tint:    #F4ECD8;   /* 内嵌块 */
+  --bloom-surface:        #FFFFFF;   /* 卡片 */
+  --bloom-surface-tinted: #FFF7E8;   /* 侧边栏 / 次级面 */
+  --bloom-surface-hover:  #F2E9D5;
 
-  /* Ink 墨色梯度 */
-  --bloom-ink:   #1A1614;
-  --bloom-ink-2: #4D4541;
-  --bloom-ink-3: #8A8278;
-  --bloom-ink-4: #BFB8AB;
-  --bloom-ink-on-accent: #FFF7F2;
+  /* ── 墨色梯度（已按 AA 校准）────────────────────────── */
+  --bloom-ink:    #1A1614;           /* 16.6:1 on canvas */
+  --bloom-ink-2:  #4D4541;           /*  8.6:1 */
+  --bloom-ink-3:  #6B635B;           /*  5.4:1 —— 次要文字，原 #8A8278 只有 3.5:1 */
+  --bloom-ink-4:  #8F877D;           /*  3.3:1 —— 仅限占位符 / 禁用 / 图形边界 */
+  --bloom-ink-on-accent: #1A1614;    /* 彩色实心块上的文字：深墨，不再用近白 */
 
-  /* Bloom 4 主色 */
-  --bloom-coral:    #FF6B47;
-  --bloom-coral-soft:    rgba(255, 107, 71, .14);
-  --bloom-coral-ink:    #B33B1E;
+  /* ── Bloom 6 色：base / soft / ink / line ───────────── */
+  --bloom-coral:      #FF6B47;
+  --bloom-coral-soft: #FFE9E2;
+  --bloom-coral-ink:  #A8321A;       /* 5.7:1 on soft */
+  --bloom-coral-line: #FFC9B8;
 
-  --bloom-lavender: #9D7BE3;
-  --bloom-lavender-soft: rgba(157, 123, 227, .14);
-  --bloom-lavender-ink: #5E3FAE;
+  --bloom-lavender:      #9D7BE3;
+  --bloom-lavender-soft: #EFEAF9;
+  --bloom-lavender-ink:  #5334A6;
+  --bloom-lavender-line: #D9CDF5;
 
-  --bloom-mint:     #2BB07F;
-  --bloom-mint-soft:     rgba(43, 176, 127, .14);
-  --bloom-mint-ink:     #186B49;
+  --bloom-mint:      #2BB07F;
+  --bloom-mint-soft: #E3F5ED;
+  --bloom-mint-ink:  #14613F;
+  --bloom-mint-line: #BCE6D5;
 
   --bloom-sun:      #F5C95D;
-  --bloom-sun-soft:      rgba(245, 201, 93, .22);
-  --bloom-sun-ink:      #8A6110;
+  --bloom-sun-soft: #FDF3DC;
+  --bloom-sun-ink:  #7A5409;
+  --bloom-sun-line: #F2DFA8;
 
-  /* Bloom 补充 2 色 */
   --bloom-sky:      #4F9BD9;
-  --bloom-sky-soft:      rgba(79, 155, 217, .14);
-  --bloom-sky-ink:      #1F4F80;
+  --bloom-sky-soft: #E6F1FA;
+  --bloom-sky-ink:  #1A4873;
+  --bloom-sky-line: #C3DDF2;
 
-  --bloom-blush:    #F08399;
-  --bloom-blush-soft:    rgba(240, 131, 153, .16);
-  --bloom-blush-ink:    #93344A;
+  --bloom-blush:      #F08399;
+  --bloom-blush-soft: #FDEBEF;
+  --bloom-blush-ink:  #8A2D43;
+  --bloom-blush-line: #F7C9D3;
 
+  /* ── 强调色别名（保留旧组件引用）────────────────────── */
   --bloom-accent:        var(--bloom-coral);
   --bloom-accent-hover:  #E55530;
   --bloom-accent-soft:   var(--bloom-coral-soft);
-  --bloom-rule:          rgba(26, 22, 20, .08);
-  --bloom-rule-strong:   rgba(26, 22, 20, .16);
+  --bloom-accent-ink:    var(--bloom-coral-ink);
 
-  --bloom-fs-caption: 11px;
-  --bloom-fs-meta:    12px;
-  --bloom-fs-body:    14px;
-  --bloom-fs-lead:    18px;
-  --bloom-fs-h3:      22px;
-  --bloom-fs-h2:      32px;
-  --bloom-fs-h1:      44px;
+  /* ── 描边 ───────────────────────────────────────────── */
+  --bloom-rule:        rgba(26, 22, 20, .10);
+  --bloom-rule-strong: rgba(26, 22, 20, .20);
 
-  --bloom-r-1: 4px;
+  /* ── 字体栈：逐级回退，缺字体时不塌成黑体 ───────────── */
+  --bloom-font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --bloom-font-sans:    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --bloom-font-mono:    "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+
+  /* ── 字号阶梯（组件内禁止写散值）────────────────────── */
+  --bloom-fs-xs:   12px;   /* 标签 / 说明 */
+  --bloom-fs-sm:   13px;   /* 次要正文 */
+  --bloom-fs-body: 14px;   /* 正文 */
+  --bloom-fs-md:   16px;   /* 强调正文 / 卡片标题 */
+  --bloom-fs-lead: 18px;
+  --bloom-fs-h3:   22px;
+  --bloom-fs-h2:   28px;   /* KPI 数字 */
+  --bloom-fs-h1:   40px;   /* 页面主标题 */
+
+  /* ── 圆角阶梯 ───────────────────────────────────────── */
+  --bloom-r-1: 6px;
   --bloom-r-2: 10px;
   --bloom-r-3: 14px;
   --bloom-r-4: 20px;
+  --bloom-r-full: 999px;
 
+  /* ── 间距阶梯 ───────────────────────────────────────── */
+  --bloom-sp-1: 4px;  --bloom-sp-2: 8px;  --bloom-sp-3: 12px; --bloom-sp-4: 16px;
+  --bloom-sp-5: 20px; --bloom-sp-6: 24px; --bloom-sp-7: 32px; --bloom-sp-8: 40px;
+
+  /* ── 阴影 ───────────────────────────────────────────── */
+  --bloom-shadow-xs: 0 1px 2px rgba(26, 22, 20, .04);
+  --bloom-shadow-sm: 0 2px 8px -2px rgba(26, 22, 20, .08);
+  --bloom-shadow-md: 0 12px 28px -12px rgba(26, 22, 20, .18);
+  --bloom-shadow-lg: 0 24px 60px -20px rgba(26, 22, 20, .30);
+
+  /* ── 焦点环：全站唯一口径，键盘可见、鼠标不打扰 ─────── */
+  --bloom-focus-ring: 0 0 0 2px var(--bloom-surface), 0 0 0 4px var(--bloom-coral);
+
+  /* ── 动效 ───────────────────────────────────────────── */
   --bloom-t-fast: 180ms;
   --bloom-t-med:  320ms;
   --bloom-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* ============================================================
+   深色模式：同一套语义变量换值，组件不需要写任何 .dark 分支
+   ============================================================ */
 :root.dark {
-  --bloom-canvas:        #14110E;
-  --bloom-canvas-tint:   #1B1813;
-  --bloom-surface:       #1F1A14;
-  --bloom-surface-tinted:#251F18;
-  --bloom-surface-hover: #2C251E;
+  --bloom-canvas:         #14110E;
+  --bloom-canvas-tint:    #1B1813;
+  --bloom-surface:        #1F1A14;
+  --bloom-surface-tinted: #251F18;
+  --bloom-surface-hover:  #2C251E;
 
-  --bloom-ink:   #F8EFD8;
-  --bloom-ink-2: #C8BDA6;
-  --bloom-ink-3: #8A7E68;
-  --bloom-ink-4: #4F4737;
+  --bloom-ink:    #F8EFD8;           /* 16.4:1 on canvas */
+  --bloom-ink-2:  #C8BDA6;
+  --bloom-ink-3:  #9A8F78;           /* 5.9:1 */
+  --bloom-ink-4:  #807660;           /* 3.9:1 */
   --bloom-ink-on-accent: #1A0F08;
 
-  --bloom-coral:    #FF8B6B;     --bloom-coral-soft:    rgba(255, 139, 107, .18);
-  --bloom-lavender: #B89EF0;     --bloom-lavender-soft: rgba(184, 158, 240, .22);
-  --bloom-mint:     #4FCFA0;     --bloom-mint-soft:     rgba(79, 207, 160, .18);
-  --bloom-sun:      #F5D58B;     --bloom-sun-soft:      rgba(245, 213, 139, .22);
-  --bloom-sky:      #7FB8E5;     --bloom-sky-soft:      rgba(127, 184, 229, .18);
-  --bloom-blush:    #F296A8;     --bloom-blush-soft:    rgba(242, 150, 168, .18);
+  --bloom-coral:      #FF8B6B;
+  --bloom-coral-soft: #3A1D15;
+  --bloom-coral-ink:  #FF9478;       /* 7.1:1 on soft */
+  --bloom-coral-line: #5C2A1D;
 
-  --bloom-rule:        rgba(248, 239, 216, .10);
-  --bloom-rule-strong: rgba(248, 239, 216, .22);
+  --bloom-lavender:      #B89EF0;
+  --bloom-lavender-soft: #2A2038;
+  --bloom-lavender-ink:  #BCA4F3;
+  --bloom-lavender-line: #40315C;
+
+  --bloom-mint:      #4FCFA0;
+  --bloom-mint-soft: #14301F;
+  --bloom-mint-ink:  #5FD3A6;
+  --bloom-mint-line: #1E4B31;
+
+  --bloom-sun:      #F5D58B;
+  --bloom-sun-soft: #33290F;
+  --bloom-sun-ink:  #F5D58B;
+  --bloom-sun-line: #51421A;
+
+  --bloom-sky:      #7FB8E5;
+  --bloom-sky-soft: #152534;
+  --bloom-sky-ink:  #8AC0EA;
+  --bloom-sky-line: #213A52;
+
+  --bloom-blush:      #F296A8;
+  --bloom-blush-soft: #36191F;
+  --bloom-blush-ink:  #F296A8;
+  --bloom-blush-line: #552630;
+
+  --bloom-rule:        rgba(248, 239, 216, .12);
+  --bloom-rule-strong: rgba(248, 239, 216, .24);
+
+  --bloom-shadow-xs: 0 1px 2px rgba(0, 0, 0, .30);
+  --bloom-shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, .40);
+  --bloom-shadow-md: 0 12px 28px -12px rgba(0, 0, 0, .60);
+  --bloom-shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .70);
+
+  --bloom-focus-ring: 0 0 0 2px var(--bloom-surface), 0 0 0 4px var(--bloom-coral);
 }
 
-.tx-coral    { color: var(--bloom-coral); }
-.tx-lavender { color: var(--bloom-lavender); }
-.tx-mint     { color: var(--bloom-mint); }
+/* ============================================================
+   工具类（保持既有 class 名，只跟随新令牌）
+   ============================================================ */
+.tx-coral    { color: var(--bloom-coral-ink); }
+.tx-lavender { color: var(--bloom-lavender-ink); }
+.tx-mint     { color: var(--bloom-mint-ink); }
 .tx-sun      { color: var(--bloom-sun-ink); }
-.tx-sky      { color: var(--bloom-sky); }
-.tx-blush    { color: var(--bloom-blush); }
+.tx-sky      { color: var(--bloom-sky-ink); }
+.tx-blush    { color: var(--bloom-blush-ink); }
 
 .bg-coral-soft    { background: var(--bloom-coral-soft);    color: var(--bloom-coral-ink); }
 .bg-lavender-soft { background: var(--bloom-lavender-soft); color: var(--bloom-lavender-ink); }
@@ -107,11 +183,12 @@
 .bg-blush-soft    { background: var(--bloom-blush-soft);    color: var(--bloom-blush-ink); }
 .bg-sun-soft      { background: var(--bloom-sun-soft);      color: var(--bloom-sun-ink); }
 
+/* 标签：浅底 + 深色字（不再实心彩色 + 白字） */
 .tag-bloom {
   display: inline-flex; align-items: center; gap: 6px;
   height: 26px; padding: 0 12px;
-  border-radius: 999px;
-  font-size: 12px; font-weight: 600;
+  border-radius: var(--bloom-r-full);
+  font-size: var(--bloom-fs-xs); font-weight: 600;
   background: var(--bloom-surface-tinted);
   color: var(--bloom-ink-2);
   border: 1px solid var(--bloom-rule);
@@ -119,19 +196,19 @@
 }
 .tag-bloom::before {
   content: ""; width: 6px; height: 6px;
-  border-radius: 999px; background: currentColor; opacity: .55;
+  border-radius: var(--bloom-r-full); background: currentColor; opacity: .55;
 }
-.tag-bloom.t-sm { height: 22px; padding: 0 10px; font-size: 11px; }
-.tag-bloom.t-lg { height: 32px; padding: 0 14px; font-size: 13px; }
-.tag-bloom.t-coral    { background: var(--bloom-coral);    color: var(--bloom-ink-on-accent); border-color: transparent; }
-.tag-bloom.t-lavender { background: var(--bloom-lavender); color: var(--bloom-ink-on-accent); border-color: transparent; }
-.tag-bloom.t-mint     { background: var(--bloom-mint);     color: var(--bloom-ink-on-accent); border-color: transparent; }
-.tag-bloom.t-sun      { background: var(--bloom-sun);      color: var(--bloom-sun-ink); border-color: transparent; }
-.tag-bloom.t-sky      { background: var(--bloom-sky);      color: var(--bloom-ink-on-accent); border-color: transparent; }
-.tag-bloom.t-blush    { background: var(--bloom-blush);    color: var(--bloom-ink-on-accent); border-color: transparent; }
+.tag-bloom.t-sm { height: 22px; padding: 0 10px; }
+.tag-bloom.t-lg { height: 32px; padding: 0 14px; font-size: var(--bloom-fs-sm); }
+.tag-bloom.t-coral    { background: var(--bloom-coral-soft);    color: var(--bloom-coral-ink);    border-color: var(--bloom-coral-line); }
+.tag-bloom.t-lavender { background: var(--bloom-lavender-soft); color: var(--bloom-lavender-ink); border-color: var(--bloom-lavender-line); }
+.tag-bloom.t-mint     { background: var(--bloom-mint-soft);     color: var(--bloom-mint-ink);     border-color: var(--bloom-mint-line); }
+.tag-bloom.t-sun      { background: var(--bloom-sun-soft);      color: var(--bloom-sun-ink);      border-color: var(--bloom-sun-line); }
+.tag-bloom.t-sky      { background: var(--bloom-sky-soft);      color: var(--bloom-sky-ink);      border-color: var(--bloom-sky-line); }
+.tag-bloom.t-blush    { background: var(--bloom-blush-soft);    color: var(--bloom-blush-ink);    border-color: var(--bloom-blush-line); }
 
 .blob {
-  position: absolute; border-radius: 999px; pointer-events: none;
+  position: absolute; border-radius: var(--bloom-r-full); pointer-events: none;
   filter: blur(80px); opacity: .55; z-index: 0;
 }
 .blob.b-sm { filter: blur(50px); opacity: .4; }
@@ -147,11 +224,11 @@
   background: var(--bloom-surface);
   border: 1px solid var(--bloom-rule);
   border-radius: var(--bloom-r-4);
-  box-shadow: 0 1px 0 rgba(0,0,0,.02);
+  box-shadow: var(--bloom-shadow-xs);
   transition: transform var(--bloom-t-fast) var(--bloom-ease-out),
               box-shadow var(--bloom-t-fast) var(--bloom-ease-out);
 }
-.bloom-card:hover { box-shadow: 0 8px 24px -16px rgba(26,22,20,.15); }
+.bloom-card:hover { box-shadow: var(--bloom-shadow-md); }
 
 .bloom-hero {
   position: relative; overflow: hidden;
@@ -162,13 +239,13 @@
     var(--bloom-surface);
   border: 1px solid var(--bloom-rule);
   border-radius: var(--bloom-r-4);
-  padding: 28px 32px;
+  padding: var(--bloom-sp-7) var(--bloom-sp-8);
 }
 
 .bloom-kpi {
   display: flex; flex-direction: column; gap: 6px;
-  padding: 20px 22px;
-  border-radius: var(--bloom-r-4);
+  padding: var(--bloom-sp-5) var(--bloom-sp-6);
+  border-radius: var(--bloom-r-3);
   background: var(--bloom-surface);
   border: 1px solid var(--bloom-rule);
 }
@@ -178,7 +255,7 @@
 .bloom-kpi.tint-sun      { background: linear-gradient(135deg, var(--bloom-sun-soft), transparent 65%), var(--bloom-surface); }
 .bloom-kpi.tint-sky      { background: linear-gradient(135deg, var(--bloom-sky-soft), transparent 65%), var(--bloom-surface); }
 .bloom-kpi.tint-blush    { background: linear-gradient(135deg, var(--bloom-blush-soft), transparent 65%), var(--bloom-surface); }
-/* 克制版：颜色信号只在顶部 2px 装饰条 + 数字色上出现，卡片底几乎中性 */
+/* 克制版：颜色信号只在顶部 2px 装饰条 + 数字色上出现，卡片底保持中性 */
 .bloom-kpi.tint-coral-soft { background: var(--bloom-surface); border-top: 2px solid var(--bloom-coral); }
 .bloom-kpi.tint-coral-soft .bloom-kpi-value { color: var(--bloom-coral-ink); }
 .bloom-kpi.tint-sun-soft { background: var(--bloom-surface); border-top: 2px solid var(--bloom-sun); }
@@ -187,14 +264,18 @@
 .bloom-kpi.tint-lavender-soft .bloom-kpi-value { color: var(--bloom-lavender-ink); }
 
 .bloom-kpi-label {
-  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  font-size: var(--bloom-fs-xs); letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--bloom-ink-3); font-weight: 600;
 }
 .bloom-kpi-value {
-  font-family: "Noto Serif SC", Georgia, serif;
-  font-size: 36px; line-height: 1.05; color: var(--bloom-ink);
+  font-family: var(--bloom-font-display);
+  font-size: var(--bloom-fs-h2); line-height: 1.05; color: var(--bloom-ink);
 }
-.bloom-kpi-value .unit { font-size: 16px; color: var(--bloom-ink-3); margin-left: 4px; }
+.bloom-kpi-value .unit {
+  margin-left: 4px;
+  font-family: var(--bloom-font-sans);
+  font-size: var(--bloom-fs-md); color: var(--bloom-ink-3);
+}
 
 .bloom-chat {
   background: var(--bloom-canvas);
@@ -204,29 +285,29 @@
   overflow: hidden;
 }
 .bloom-msg {
-  display: flex; gap: 12px; max-width: 720px;
-  margin: 8px 18px;
+  display: flex; gap: var(--bloom-sp-3); max-width: 720px;
+  margin: var(--bloom-sp-2) var(--bloom-sp-5);
 }
 .bloom-msg.is-ai   { align-self: flex-start; }
 .bloom-msg.is-user { align-self: flex-end; flex-direction: row-reverse; }
 .bloom-msg-meta {
-  display: flex; gap: 8px; align-items: center;
-  font-size: 11px; color: var(--bloom-ink-3); margin-bottom: 4px;
+  display: flex; gap: var(--bloom-sp-2); align-items: center;
+  font-size: var(--bloom-fs-xs); color: var(--bloom-ink-3); margin-bottom: 4px;
 }
 .bloom-msg.is-user .bloom-msg-meta { justify-content: flex-end; }
 .bloom-msg-author { color: var(--bloom-ink-2); font-weight: 600; }
 .bloom-msg-body {
-  padding: 12px 16px; border-radius: 18px;
-  font-size: 14px; line-height: 1.65;
+  padding: var(--bloom-sp-3) var(--bloom-sp-4); border-radius: var(--bloom-r-3);
+  font-size: var(--bloom-fs-body); line-height: 1.65;
   background: var(--bloom-surface);
   border: 1px solid var(--bloom-rule);
   color: var(--bloom-ink);
 }
-.bloom-msg.is-ai   .bloom-msg-body { border-bottom-left-radius: 4px; }
+.bloom-msg.is-ai   .bloom-msg-body { border-bottom-left-radius: var(--bloom-r-1); }
 .bloom-msg.is-user .bloom-msg-body {
   background: var(--bloom-ink); color: var(--bloom-canvas);
   border-color: var(--bloom-ink);
-  border-bottom-right-radius: 4px;
+  border-bottom-right-radius: var(--bloom-r-1);
 }
 
 @media (max-width: 600px) {
@@ -234,7 +315,3 @@
   .bloom-msg.is-user { align-items: flex-end; flex-direction: column; }
   .bloom-msg-meta { margin-bottom: 0; }
 }
-
-
-
-

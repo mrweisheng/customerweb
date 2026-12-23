@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客资管理 · 原型 v3 · 索引</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans); font-size: var(--fs-base); line-height: 1.6;
+    color: var(--ink); background: var(--canvas);
+    padding: var(--sp-9) var(--sp-7);
+  }
+  :focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; border-radius: var(--r-xs); }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--coral-text);
+  }
+  h1 { margin-top: var(--sp-3); font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 600; line-height: 1.2; }
+  .lead { margin-top: var(--sp-3); font-size: var(--fs-md); color: var(--ink-2); }
+  h2 {
+    margin: var(--sp-8) 0 var(--sp-4);
+    font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sp-4); }
+  .page-card {
+    display: block; padding: var(--sp-5);
+    background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-lg);
+    box-shadow: var(--shadow-xs);
+    transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+  }
+  .page-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--rule-strong); }
+  .page-card.is-todo { opacity: .6; cursor: default; }
+  .page-card.is-todo:hover { transform: none; box-shadow: var(--shadow-xs); border-color: var(--rule); }
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px;
+    border-radius: var(--r-full); font-size: var(--fs-xs); font-weight: 600;
+    background: var(--surface-sunken); color: var(--ink-2); border: 1px solid var(--rule);
+  }
+  .tag--mint { background: var(--mint-soft); color: var(--mint-text); border-color: var(--mint-line); }
+  .tag--sun  { background: var(--sun-soft);  color: var(--sun-text);  border-color: var(--sun-line); }
+  .page-title { margin-top: var(--sp-3); font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; }
+  .page-desc { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--ink-2); }
+  ul { list-style: none; display: grid; gap: var(--sp-3); }
+  li {
+    display: flex; gap: var(--sp-3);
+    padding: var(--sp-4);
+    background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-md);
+  }
+  li b { flex-shrink: 0; width: 132px; font-size: var(--fs-sm); color: var(--ink); }
+  li span { font-size: var(--fs-sm); color: var(--ink-2); }
+  .foot { margin-top: var(--sp-8); font-size: var(--fs-xs); color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Prototype v3 · 单一令牌集</div>
+  <h1>客资管理 · PC 端重做</h1>
+  <p class="lead">目标是解决现状里的四个问题：两套设计系统并存、PC 只是手机版拉伸、字体依赖本机安装、配色对比度不达标。</p>
+
+  <h2>页面</h2>
+  <div class="pages">
+    <a class="page-card" href="workbench.html">
+      <span class="tag tag--mint">已完成</span>
+      <div class="page-title">A · 工作台 + 客户详情</div>
+      <div class="page-desc">侧边栏可折叠、Hero + KPI、筛选搜索、12 张客户卡、右侧详情抽屉（时间线 / 到店 / 成交 / 内联表单）。</div>
+    </a>
+    <div class="page-card is-todo">
+      <span class="tag tag--sun">待确认后制作</span>
+      <div class="page-title">B · 统计</div>
+      <div class="page-desc">KPI、月度业绩、趋势、每日新增、日历、重点分析、成交统计与明细表。</div>
+    </div>
+  </div>
+
+  <h2>这一版改了什么</h2>
+  <ul>
+    <li><b>只有一套令牌</b><span>删除全部 iOS 遗留变量（<code>--primary</code> / <code>--text-primary</code> 等），客户详情不再是冷蓝弹窗。</span></li>
+    <li><b>彩色不当文字色</b><span>每个色拆成 base / soft / text 三个变量，组件只能用 soft + text；文字组合全部 ≥ 4.5:1。</span></li>
+    <li><b>标签改浅底深字</b><span>不再「实心彩色 + 白字」（原珊瑚底白字只有 2.66:1）。</span></li>
+    <li><b>PC 按 PC 做</b><span>侧边栏可折叠、内容区自适应列数、详情改右侧抽屉保留列表上下文、输入框限宽。</span></li>
+    <li><b>字体有回退栈</b><span>原型用 CDN 演示；断网时逐级回退到思源宋体 / 宋体 / Georgia，不会塌成黑体。生产需自托管子集。</span></li>
+    <li><b>不再放假数据</b><span>KPI 由数据算出；去掉了「我的」页永远显示 <code>—</code> 的数据卡和登录页写死的指标。</span></li>
+    <li><b>统一图标</b><span>侧边栏 logo 换成客户档案卡，emoji 📍💬💰 换成线性 SVG，全站同一套线宽。</span></li>
+    <li><b>键盘可达</b><span>全站统一焦点环；抽屉支持 Esc 关闭并把焦点还给原卡片。</span></li>
+    <li><b>字号圆角走阶梯</b><span>不再出现 10.5px / 11.5px 这类散值。</span></li>
+  </ul>
+
+  <p class="foot">零依赖、零构建，双击 HTML 即可查看。顶部控制条可切换 1440 / 1024 / 自适应与浅色 / 深色。</p>
+</div>
+</body>
+</html>

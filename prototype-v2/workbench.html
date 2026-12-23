@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作台 + 客户详情 · 客资管理 · 原型 v3</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ══ 原型控制条（上线不含）══════════════════════════════ -->
+<div class="proto-bar">
+  <span>PROTOTYPE v3 · 工作台 + 客户详情</span>
+  <span class="spacer"></span>
+  <span class="note">视口</span>
+  <div class="seg" data-seg="vp">
+    <button data-vp="1440" class="is-on">1440</button>
+    <button data-vp="1024">1024</button>
+    <button data-vp="full">自适应</button>
+  </div>
+  <span class="note">主题</span>
+  <div class="seg" data-seg="theme">
+    <button data-theme="light" class="is-on">浅</button>
+    <button data-theme="dark">深</button>
+  </div>
+  <span class="note">点击客户卡打开详情抽屉 · Ctrl K 搜索 · Esc 关闭</span>
+</div>
+
+<div class="app" id="app" data-vp="1440">
+
+  <!-- ══ 侧边栏 ══════════════════════════════════════════ -->
+  <aside class="sidebar" aria-label="主导航">
+    <div class="sb-brand">
+      <div class="sb-mark" aria-hidden="true">
+        <!-- 客户档案卡：替代原来的「房子」图标 -->
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+          <circle cx="8.5" cy="10.5" r="2"/>
+          <path d="M5.5 16c.5-1.6 1.6-2.4 3-2.4s2.5.8 3 2.4"/>
+          <path d="M14 10h4M14 13.5h4"/>
+        </svg>
+      </div>
+      <div class="sb-brand-text">
+        <div class="sb-brand-name">客资管理</div>
+        <div class="sb-brand-sub">Customer CRM</div>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-group-label">Workspace</div>
+      <a class="sb-item is-active" href="#workbench" aria-current="page">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="sb-text">工作台</span>
+        <span class="sb-count" id="navCount">12</span>
+      </a>
+      <a class="sb-item" href="#import">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5h.5a8.5 8.5 0 0 1 8 8z"/></svg>
+        <span class="sb-text">智能导入</span>
+      </a>
+      <a class="sb-item" href="#statistics">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span class="sb-text">统计</span>
+      </a>
+      <a class="sb-item" href="#mine">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="sb-text">我的</span>
+      </a>
+    </nav>
+
+    <div class="sb-foot">
+      <div class="sb-user">
+        <div class="avatar" aria-hidden="true">李</div>
+        <div class="sb-user-info">
+          <div class="sb-user-name">小李</div>
+          <div class="sb-user-role">ID 1024 · 销售</div>
+        </div>
+      </div>
+      <div class="sb-tools">
+        <button class="sb-tool" id="themeBtn" type="button" title="切换浅色 / 深色">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <span>深色</span>
+        </button>
+        <button class="sb-tool" id="collapseBtn" type="button" title="折叠 / 展开侧边栏" aria-expanded="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg>
+          <span>折叠</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ 主区 ════════════════════════════════════════════ -->
+  <main class="main">
+    <div class="main-inner">
+
+      <!-- Hero：eyebrow 放日期，问候语只出现一次 -->
+      <section class="hero">
+        <div>
+          <div class="hero-eyebrow" id="heroDate">—</div>
+          <h1 class="hero-title" id="heroTitle">早上好，小李</h1>
+          <p class="hero-sub" id="heroSub">—</p>
+        </div>
+        <div class="hero-kpis">
+          <div class="kpi kpi--coral">
+            <div class="kpi-label">Priority</div>
+            <div class="kpi-value"><span id="kpiAll">0</span><span class="unit">位</span></div>
+            <div class="kpi-cap">重点客户总数</div>
+          </div>
+          <div class="kpi kpi--sun">
+            <div class="kpi-label">Need Follow</div>
+            <div class="kpi-value"><span id="kpiNeed">0</span><span class="unit">位</span></div>
+            <div class="kpi-cap">超过 7 天未跟进</div>
+          </div>
+          <div class="kpi kpi--lavender">
+            <div class="kpi-label">No Contact</div>
+            <div class="kpi-value"><span id="kpiNone">0</span><span class="unit">位</span></div>
+            <div class="kpi-cap">从未回访</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 工具行 -->
+      <div class="toolbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5 16.5 16.5"/></svg>
+          <input id="search" type="search" placeholder="搜索客户姓名、需求或线索日期（如 0918）" autocomplete="off">
+          <span class="kbd">Ctrl K</span>
+        </label>
+        <div class="chips" role="tablist" aria-label="客户筛选">
+          <button class="chip is-on" data-filter="all" type="button">全部 <span class="cnt" id="cntAll">0</span></button>
+          <button class="chip chip--warn" data-filter="need" type="button">需回访 <span class="cnt" id="cntNeed">0</span></button>
+          <button class="chip chip--dang" data-filter="none" type="button">未回访 <span class="cnt" id="cntNone">0</span></button>
+        </div>
+        <div class="sort-hint">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          按最久未回访排序
+        </div>
+      </div>
+
+      <!-- 客户卡网格（JS 渲染） -->
+      <div class="cust-grid" id="grid"></div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ══ 客户详情抽屉 ══════════════════════════════════════ -->
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerName" aria-hidden="true">
+  <header class="drawer-head">
+    <div class="avatar avatar--lg" id="drawerAvatar" aria-hidden="true">王</div>
+    <div class="drawer-title">
+      <div class="drawer-name" id="drawerName">—</div>
+      <div class="drawer-meta" id="drawerMeta">—</div>
+    </div>
+    <span class="tag" id="drawerStage">—</span>
+    <button class="icon-btn" id="drawerClose" type="button" aria-label="关闭客户详情">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </header>
+
+  <div class="drawer-body">
+    <section class="need-card">
+      <div class="need-card-head">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>
+        当前需求
+        <span class="spacer"></span>
+        <button class="btn btn-secondary btn-sm" id="needEdit" type="button">变更</button>
+      </div>
+      <div class="need-card-text" id="drawerNeed">—</div>
+      <div class="need-card-hint">登记到店 / 提交跟进时自动更新，AI 会在需求变化时提示</div>
+    </section>
+
+    <div class="zone-label">本次做了什么</div>
+    <div class="act-grid" id="actGrid"></div>
+    <div id="formSlot"></div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab is-on" data-tab="timeline" type="button">时间线<span class="cnt" id="cntTimeline">0</span></button>
+      <button class="tab" data-tab="visits" type="button">到店记录<span class="cnt" id="cntVisits">0</span></button>
+      <button class="tab" data-tab="deals" type="button">成交记录<span class="cnt" id="cntDeals">0</span></button>
+    </div>
+    <div id="tabSlot"></div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   原型数据：12 位重点客户，覆盖长文本 / 空需求 / 未回访 / 已成交
+   ============================================================ */
+const CUSTOMERS = [
+  { id: 1, name: '王嘉怡', lead: '0918', leadFull: '2026-09-18', days: 2, need: '婚期明年三月，预算 30-50 万，需要定制西装三套、伴郎服两套；目前还在比较面料和工艺，倾向 Loro Piana。',
+    last: { type: 'visit', text: '第二次到店，试了 Loro Piana 面料，确认婚礼当天三套、伴郎服两套' },
+    timeline: [
+      { type: 'visit', tag: '到店', time: '12-20 15:10', text: '第二次到店，试了 Loro Piana 面料，确认婚礼当天三套、伴郎服两套。' },
+      { type: 'followup', tag: '跟进', time: '12-16 10:05', text: '微信发了报价单，对方表示周末和先生一起过来看。' },
+      { type: 'needs', tag: '需求', time: '12-12 09:30', text: '更新需求：婚期明年三月，预算 30-50 万，需要定制西装三套。' },
+      { type: 'followup', tag: '跟进', time: '12-08 16:40', text: '电话回访，约定 12 月中旬到店试穿。' },
+    ],
+    visits: [
+      { date: '12-20', deal: false, desc: '试了 3 款面料，量体，未成交' },
+      { date: '12-08', deal: false, desc: '首次到店，了解预算与婚期' },
+    ],
+    deals: [] },
+
+  { id: 2, name: '林思颖', lead: '0917', leadFull: '2026-09-17', days: 14, need: '新房装修咨询，希望了解现代轻奢风格，硬装基本完成，正在对比两家的报价。',
+    last: { type: 'followup', text: '微信沟通了报价区间，对方还在对比两家' },
+    timeline: [
+      { type: 'followup', tag: '跟进', time: '12-08 11:20', text: '微信沟通了报价区间，对方还在对比两家。' },
+      { type: 'visit', tag: '到店', time: '11-29 14:00', text: '到店看样板间，倾向现代轻奢。' },
+    ],
+    visits: [{ date: '11-29', deal: false, desc: '看样板间，未成交' }], deals: [] },
+
+  { id: 3, name: '郑泽坚', lead: '0908', leadFull: '2026-09-08', days: null, need: '',
+    last: null, timeline: [], visits: [], deals: [] },
+
+  { id: 4, name: '陈浩然', lead: '0905', leadFull: '2026-09-05', days: 40, need: '两地牌续期 + 车辆保险打包咨询，希望一并处理。',
+    last: { type: 'followup', text: '电话未接，已发短信说明来意' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '11-12 17:05', text: '电话未接，已发短信说明来意。' }],
+    visits: [], deals: [] },
+
+  { id: 5, name: '周若楠', lead: '0829', leadFull: '2026-08-29', days: 5, need: '综合业务：香港身份 + 子女教育规划，已出方案初稿。',
+    last: { type: 'visit', text: '到店详谈，已出方案初稿，客户基本认可' },
+    timeline: [
+      { type: 'visit', tag: '到店', time: '12-17 16:30', text: '到店详谈，已出方案初稿，客户基本认可。' },
+      { type: 'needs', tag: '需求', time: '12-10 10:15', text: '更新需求：香港身份 + 子女教育规划。' },
+    ],
+    visits: [{ date: '12-17', deal: true, desc: '高才通 A 类，已签约' }],
+    deals: [{ date: '12-17', type: '香港移民', desc: '高才通 A 类', amount: '260,000' }] },
+
+  { id: 6, name: '黄伟杰', lead: '0822', leadFull: '2026-08-22', days: 20, need: '车辆置换，预算 80 万左右，旧车是 2019 款。',
+    last: { type: 'followup', text: '已发送车型对比表，等待回复' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '12-02 09:50', text: '已发送车型对比表，等待回复。' }],
+    visits: [], deals: [] },
+
+  { id: 7, name: '吴敏', lead: '0820', leadFull: '2026-08-20', days: null, need: '',
+    last: null, timeline: [], visits: [], deals: [] },
+
+  { id: 8, name: '赵磊', lead: '0815', leadFull: '2026-08-15', days: 60, need: '两地牌新办，商务车用途，需要走深圳湾口岸。',
+    last: { type: 'followup', text: '上次通话对方出差，约定回深后联系' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '10-23 15:40', text: '上次通话对方出差，约定回深后联系。' }],
+    visits: [], deals: [] },
+
+  { id: 9, name: '孙丽', lead: '0812', leadFull: '2026-08-12', days: 3, need: '车辆保养 + 保险续保，顺便了解新车。',
+    last: { type: 'visit', text: '到店做保养，顺便看了新车，暂无置换计划' },
+    timeline: [{ type: 'visit', tag: '到店', time: '12-19 13:20', text: '到店做保养，顺便看了新车，暂无置换计划。' }],
+    visits: [{ date: '12-19', deal: false, desc: '保养 + 保险续保' }], deals: [] },
+
+  { id: 10, name: '周涛', lead: '0808', leadFull: '2026-08-08', days: null, need: '',
+    last: null, timeline: [], visits: [], deals: [] },
+
+  { id: 11, name: '李明', lead: '0805', leadFull: '2026-08-05', days: 9, need: '香港移民咨询，预算 200 万以内，配偶在港工作。',
+    last: { type: 'followup', text: '已发资料包，约下周电话沟通' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '12-13 10:30', text: '已发资料包，约下周电话沟通。' }],
+    visits: [], deals: [] },
+
+  { id: 12, name: '王芳', lead: '0801', leadFull: '2026-08-01', days: 35, need: '综合业务：两地牌 + 车辆，已有一台车在港。',
+    last: { type: 'followup', text: '对方表示年底再谈，暂时搁置' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '11-17 16:00', text: '对方表示年底再谈，暂时搁置。' }],
+    visits: [], deals: [] },
+];
+
+/* ── 回访状态：与线上口径一致（≤7 天正常 / ≤30 天提醒 / >30 天告警 / 未回访）── */
+function visitStatus(days) {
+  if (days === null) return { text: '未回访', tone: 'lavender', key: 'none' };
+  if (days <= 7)  return { text: days + ' 天前', tone: 'mint', key: 'ok' };
+  if (days <= 30) return { text: days + ' 天前', tone: 'sun', key: 'need' };
+  return { text: days + ' 天前', tone: 'coral', key: 'need' };
+}
+
+const state = { filter: 'all', keyword: '', active: null, action: null, tab: 'timeline', lastFocus: null };
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const ICON = {
+  visit: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  followup: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5h.5a8.5 8.5 0 0 1 8 8z"/></svg>',
+  deal: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>',
+  star: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  empty: '<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>',
+};
+
+/* ── 顶部：日期 / 问候 / KPI（KPI 由数据算出，不是写死的）── */
+function renderHero() {
+  const now = new Date();
+  const wk = ['日', '一', '二', '三', '四', '五', '六'][now.getDay()];
+  $('#heroDate').textContent = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 · 周${wk}`;
+  const h = now.getHours();
+  const greet = h < 6 ? '凌晨好' : h < 12 ? '早上好' : h < 14 ? '中午好' : h < 18 ? '下午好' : '晚上好';
+  $('#heroTitle').textContent = `${greet}，小李`;
+
+  const need = CUSTOMERS.filter((c) => visitStatus(c.days).key === 'need');
+  const none = CUSTOMERS.filter((c) => c.days === null);
+  const oldest = need.reduce((m, c) => Math.max(m, c.days), 0);
+  $('#heroSub').innerHTML = `今天有 <b>${need.length}</b> 位需要回访，最久的一位已经 <b>${oldest}</b> 天没联系。`;
+
+  $('#kpiAll').textContent = CUSTOMERS.length;
+  $('#kpiNeed').textContent = need.length;
+  $('#kpiNone').textContent = none.length;
+  $('#cntAll').textContent = CUSTOMERS.length;
+  $('#cntNeed').textContent = need.length;
+  $('#cntNone').textContent = none.length;
+  $('#navCount').textContent = CUSTOMERS.length;
+}
+
+/* ── 客户卡 ─────────────────────────────────────────── */
+function visibleCustomers() {
+  const kw = state.keyword.trim().toLowerCase();
+  return CUSTOMERS.filter((c) => {
+    const st = visitStatus(c.days);
+    if (state.filter === 'need' && st.key !== 'need') return false;
+    if (state.filter === 'none' && st.key !== 'none') return false;
+    if (!kw) return true;
+    return (c.name + c.need + c.lead).toLowerCase().includes(kw);
+  });
+}
+
+function renderGrid() {
+  const list = visibleCustomers();
+  const grid = $('#grid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${ICON.empty}
+      <div class="empty-title">没有匹配的客户</div>
+      <div class="empty-desc">换个筛选条件，或清空搜索关键词</div></div>`;
+    return;
+  }
+  grid.innerHTML = list.map((c) => {
+    const st = visitStatus(c.days);
+    const act = c.last
+      ? `<span class="tag ${c.last.type === 'visit' ? 'tag--mint' : 'tag--sky'}">${c.last.type === 'visit' ? '到店' : '跟进'}</span>
+         <span class="cust-act-text">${esc(c.last.text)}</span>`
+      : '<span class="cust-act-text">还没有任何跟进记录</span>';
+    return `
+    <button class="cust" type="button" data-id="${c.id}">
+      <div class="cust-head">
+        <div class="avatar" aria-hidden="true">${esc(c.name.slice(0, 1))}</div>
+        <div class="cust-id">
+          <div class="cust-name"><span class="lead">${c.lead}/</span>${esc(c.name)}</div>
+          <div class="cust-tags">
+            <span class="tag tag--${st.tone}">${st.text}</span>
+            ${c.deals.length ? '<span class="tag tag--mint">已成交</span>' : ''}
+          </div>
+        </div>
+        <span class="icon-btn" data-copy="${c.id}" role="button" tabindex="0" title="复制 日期/姓名" aria-label="复制 ${esc(c.name)} 的日期与姓名">${ICON.copy}</span>
+      </div>
+      <div class="cust-need ${c.need ? '' : 'is-empty'}">
+        <div class="cust-need-label">当前需求</div>
+        <div class="cust-need-text">${c.need ? esc(c.need) : '暂无需求，点击补充'}</div>
+      </div>
+      <div class="cust-act">${act}</div>
+    </button>`;
+  }).join('');
+}
+
+/* ── 详情抽屉 ───────────────────────────────────────── */
+function stageOf(c) {
+  if (c.deals.length) return { text: '已成交', tone: 'mint' };
+  if (c.visits.length) return { text: '已到店', tone: 'sky' };
+  return { text: '★ 重点', tone: 'coral' };
+}
+
+const ACTIONS = [
+  { key: 'visit', icon: ICON.visit, title: '登记到店', sub: '自动标重点' },
+  { key: 'followup', icon: ICON.followup, title: '更新跟进', sub: '电话 / 微信内容' },
+  { key: 'deal', icon: ICON.deal, title: '成交登记', sub: '记录业务与金额' },
+  { key: 'priority', icon: ICON.star, title: '取消重点', sub: '移出重点列表', danger: true },
+];
+
+const FORMS = {
+  visit: { label: '本次到店做了什么', placeholder: '例如：试了 3 款面料，量体，报价 4.2 万', quick: ['已量体', '已报价', '已试穿', '客户未到店'], hint: '提交后自动标记为重点客户，并写入时间线' },
+  followup: { label: '本次沟通内容', placeholder: '例如：微信发了报价单，对方周末过来看', quick: ['已发报价单', '电话未接', '约定到店', '暂无进展'], hint: '提交后需求如有变化，AI 会提示更新' },
+  deal: { label: '成交内容', placeholder: '例如：埃尔法 2026 款 / 深圳湾商务车两地牌', quick: ['车辆', '两地牌', '综合业务', '香港移民'], hint: '提交后客户自动移出重点列表', amount: true },
+};
+
+function openDrawer(id) {
+  const c = CUSTOMERS.find((x) => x.id === id);
+  if (!c) return;
+  state.active = c; state.action = null; state.tab = 'timeline';
+  state.lastFocus = document.activeElement;
+
+  const st = stageOf(c);
+  $('#drawerAvatar').textContent = c.name.slice(0, 1);
+  $('#drawerName').textContent = c.name;
+  $('#drawerMeta').textContent = `线索 ${c.leadFull} · ID ${1000 + c.id}`;
+  const stage = $('#drawerStage');
+  stage.textContent = st.text;
+  stage.className = 'tag tag--' + st.tone;
+  $('#drawerNeed').textContent = c.need || '暂无需求记录';
+  $('#cntTimeline').textContent = c.timeline.length;
+  $('#cntVisits').textContent = c.visits.length;
+  $('#cntDeals').textContent = c.deals.length;
+
+  renderActions();
+  renderForm();
+  renderTab();
+
+  $('#mask').classList.add('is-open');
+  $('#drawer').classList.add('is-open');
+  $('#drawer').setAttribute('aria-hidden', 'false');
+  $('#drawerClose').focus();
+}
+
+function closeDrawer() {
+  $('#mask').classList.remove('is-open');
+  $('#drawer').classList.remove('is-open');
+  $('#drawer').setAttribute('aria-hidden', 'true');
+  if (state.lastFocus) state.lastFocus.focus();
+  state.active = null;
+}
+
+function renderActions() {
+  $('#actGrid').innerHTML = ACTIONS.map((a) => `
+    <button class="act ${a.danger ? 'act--danger' : ''} ${state.action === a.key ? 'is-on' : ''}" type="button" data-act="${a.key}">
+      <span class="act-icon">${a.icon}</span>
+      <span class="act-title">${a.title}</span>
+      <span class="act-sub">${a.sub}</span>
+    </button>`).join('');
+}
+
+function renderForm() {
+  const slot = $('#formSlot');
+  if (!state.action || state.action === 'priority') { slot.innerHTML = ''; return; }
+  const f = FORMS[state.action];
+  slot.innerHTML = `
+    <form class="form" id="actForm">
+      <label class="form-label" for="actText">${f.label}</label>
+      <textarea class="textarea" id="actText" placeholder="${f.placeholder}"></textarea>
+      ${f.amount ? '<input class="textarea" id="actAmount" style="min-height:0;height:40px;margin-top:8px" placeholder="成交金额（选填）" inputmode="numeric">' : ''}
+      <div class="quick">${f.quick.map((q) => `<button class="quick-chip" type="button" data-quick="${q}">${q}</button>`).join('')}</div>
+      <div class="need-card-hint">${f.hint}</div>
+      <div class="form-actions">
+        <button class="btn btn-secondary btn-sm" type="button" data-cancel>取消</button>
+        <button class="btn btn-primary btn-sm" type="submit">提交</button>
+      </div>
+    </form>`;
+}
+
+function renderTab() {
+  const c = state.active;
+  const slot = $('#tabSlot');
+  if (state.tab === 'timeline') {
+    slot.innerHTML = c.timeline.length
+      ? `<div class="tl">${c.timeline.map((t) => `
+          <div class="tl-item tl-item--${t.type}">
+            <span class="tl-dot"></span>
+            <div class="tl-head"><span class="tag tag--plain">${t.tag}</span><span class="tl-time">${t.time}</span></div>
+            <div class="tl-text">${esc(t.text)}</div>
+          </div>`).join('')}</div>`
+      : `<div class="empty">${ICON.empty}<div class="empty-title">还没有跟进记录</div><div class="empty-desc">登记到店或提交跟进后，这里会按时间倒序显示</div></div>`;
+  } else if (state.tab === 'visits') {
+    slot.innerHTML = c.visits.length
+      ? c.visits.map((v) => `
+          <div class="rec">
+            <div class="rec-date">${v.date}</div>
+            <div class="rec-main">
+              <div class="rec-title"><span class="tag ${v.deal ? 'tag--mint' : 'tag--plain'}">${v.deal ? '已成交' : '未成交'}</span></div>
+              <div class="rec-desc">${esc(v.desc)}</div>
+            </div>
+          </div>`).join('')
+      : `<div class="empty">${ICON.empty}<div class="empty-title">暂无到店记录</div></div>`;
+  } else {
+    slot.innerHTML = c.deals.length
+      ? c.deals.map((d) => `
+          <div class="rec">
+            <div class="rec-date">${d.date}</div>
+            <div class="rec-main">
+              <div class="rec-title"><span class="tag tag--coral">${esc(d.type)}</span></div>
+              <div class="rec-desc">${esc(d.desc)}</div>
+            </div>
+            <div class="rec-amount">¥${esc(d.amount)}</div>
+          </div>`).join('')
+      : `<div class="empty">${ICON.empty}<div class="empty-title">暂无成交记录</div><div class="empty-desc">在客户详情里登记成交后，这里会显示业务类型与金额</div></div>`;
+  }
+}
+
+/* ── Toast ─────────────────────────────────────────── */
+let toastTimer = null;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('is-on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('is-on'), 1800);
+}
+
+/* ── 事件绑定 ───────────────────────────────────────── */
+$('#grid').addEventListener('click', (e) => {
+  const copy = e.target.closest('[data-copy]');
+  if (copy) {
+    e.stopPropagation();
+    const c = CUSTOMERS.find((x) => x.id === Number(copy.dataset.copy));
+    const text = `${c.lead}/${c.name}`;
+    navigator.clipboard?.writeText(text).catch(() => {});
+    copy.classList.add('is-done');
+    copy.innerHTML = ICON.check;
+    toast(`已复制 ${text}`);
+    setTimeout(() => { copy.classList.remove('is-done'); copy.innerHTML = ICON.copy; }, 1500);
+    return;
+  }
+  const card = e.target.closest('.cust');
+  if (card) openDrawer(Number(card.dataset.id));
+});
+
+$('#grid').addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-copy]')) { e.preventDefault(); e.target.click(); }
+});
+
+document.querySelectorAll('.chip').forEach((chip) => chip.addEventListener('click', () => {
+  document.querySelectorAll('.chip').forEach((c) => c.classList.remove('is-on'));
+  chip.classList.add('is-on');
+  state.filter = chip.dataset.filter;
+  renderGrid();
+}));
+
+$('#search').addEventListener('input', (e) => { state.keyword = e.target.value; renderGrid(); });
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#search').focus(); }
+  if (e.key === 'Escape' && state.active) closeDrawer();
+});
+
+$('#mask').addEventListener('click', closeDrawer);
+$('#drawerClose').addEventListener('click', closeDrawer);
+
+$('#actGrid').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const key = btn.dataset.act;
+  if (key === 'priority') { toast('已取消重点（原型不落库）'); return; }
+  state.action = state.action === key ? null : key;
+  renderActions(); renderForm();
+  if (state.action) $('#actText')?.focus();
+});
+
+$('#formSlot').addEventListener('click', (e) => {
+  if (e.target.matches('[data-cancel]')) { state.action = null; renderActions(); renderForm(); return; }
+  const q = e.target.closest('[data-quick]');
+  if (q) {
+    const ta = $('#actText');
+    ta.value = ta.value ? ta.value + '，' + q.dataset.quick : q.dataset.quick;
+    ta.focus();
+  }
+});
+
+$('#formSlot').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = $('#actText').value.trim();
+  if (!text) { $('#actText').focus(); return; }
+  toast('已提交（原型不落库）');
+  state.action = null; renderActions(); renderForm();
+});
+
+document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach((t) => t.classList.remove('is-on'));
+  tab.classList.add('is-on');
+  state.tab = tab.dataset.tab;
+  renderTab();
+}));
+
+$('#needEdit').addEventListener('click', () => toast('需求变更（原型不落库）'));
+
+/* 主题 / 视口 / 侧边栏折叠 */
+function setTheme(mode) {
+  document.documentElement.classList.toggle('dark', mode === 'dark');
+  document.querySelectorAll('[data-theme]').forEach((b) => b.classList.toggle('is-on', b.dataset.theme === mode));
+  $('#themeBtn').querySelector('span').textContent = mode === 'dark' ? '浅色' : '深色';
+}
+document.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+$('#themeBtn').addEventListener('click', () => setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark'));
+
+function setVp(vp) {
+  const app = $('#app');
+  if (vp === 'full') app.removeAttribute('data-vp'); else app.dataset.vp = vp;
+  document.querySelectorAll('[data-vp]').forEach((b) => b.classList.toggle('is-on', b.dataset.vp === vp));
+}
+document.querySelectorAll('[data-vp]').forEach((b) => b.addEventListener('click', () => setVp(b.dataset.vp)));
+
+$('#collapseBtn').addEventListener('click', () => {
+  const collapsed = $('#app').classList.toggle('sb-collapsed');
+  $('#collapseBtn').setAttribute('aria-expanded', String(!collapsed));
+});
+
+/* ── 初始化 ─────────────────────────────────────────── */
+/* 把原型控制条的实际高度写进 --proto-h，侧边栏吸顶与抽屉定位都以它为基准 */
+const protoBar = document.querySelector('.proto-bar');
+const syncProtoH = () => document.documentElement.style.setProperty('--proto-h', protoBar.offsetHeight + 'px');
+syncProtoH();
+new ResizeObserver(syncProtoH).observe(protoBar);
+
+renderHero();
+renderGrid();
+</script>
+</body>
+</html>

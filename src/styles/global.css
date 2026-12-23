@@ -1,46 +1,48 @@
 :root {
   color-scheme: light;
-  /* 主色与基础语义色 */
-  --primary: #007AFF;
-  --primary-light: rgba(0, 122, 255, 0.1);
-  --success: #34C759;
-  --warning: #FF9500;
-  --danger: #FF3B30;
 
-  /* 扩展语义色（iOS 系统色系）—— PC 端 KPI / 图表 / 图标配色基础 */
-  --info: #5AC8FA;        /* 青 */
-  --purple: #AF52DE;      /* 紫 */
-  --indigo: #5856D6;      /* 靛 */
-  --teal: #30B0C4;        /* 蓝绿 */
-  --pink: #FF2D55;        /* 粉 */
+  /* ── 语义变量全部引用 bloom.css 的令牌，不再各自写死颜色 ──
+     保留这些变量名是为了不改动仍在使用它们的组件（统计页 / 详情面板 / TabBar 等）；
+     颜色口径统一由 bloom.css 决定，深色模式也由它统一换值。 */
+  --primary: var(--bloom-ink);              /* 主操作：深墨底 + 浅字（16.6:1） */
+  --primary-light: var(--bloom-canvas-tint);
+  --success: var(--bloom-mint-ink);
+  --warning: var(--bloom-sun-ink);
+  --danger: var(--bloom-coral-ink);
+
+  /* 扩展语义色（沿用旧变量名，值改为 Bloom 对应色的文字版） */
+  --info: var(--bloom-sky-ink);
+  --purple: var(--bloom-lavender-ink);
+  --indigo: var(--bloom-lavender-ink);
+  --teal: var(--bloom-mint-ink);
+  --pink: var(--bloom-blush-ink);
 
   /* 各语义色浅底（卡片背景 / 图标底） */
-  --blue-light: rgba(0, 122, 255, 0.1);
-  --green-light: rgba(52, 199, 89, 0.1);
-  --orange-light: rgba(255, 149, 0, 0.1);
-  --red-light: rgba(255, 59, 48, 0.1);
-  --purple-light: rgba(175, 82, 222, 0.1);
-  --cyan-light: rgba(90, 200, 250, 0.12);
-  --indigo-light: rgba(88, 86, 214, 0.1);
-  --teal-light: rgba(48, 176, 196, 0.12);
-  --pink-light: rgba(255, 45, 85, 0.1);
+  --blue-light: var(--bloom-sky-soft);
+  --green-light: var(--bloom-mint-soft);
+  --orange-light: var(--bloom-sun-soft);
+  --red-light: var(--bloom-coral-soft);
+  --purple-light: var(--bloom-lavender-soft);
+  --cyan-light: var(--bloom-sky-soft);
+  --indigo-light: var(--bloom-lavender-soft);
+  --teal-light: var(--bloom-mint-soft);
+  --pink-light: var(--bloom-blush-soft);
 
   /* 文本与背景 */
-  --text-primary: #1D1D1F;
-  --text-secondary: rgba(29, 29, 31, 0.55);
-  --text-tertiary: rgba(29, 29, 31, 0.28);
-  --bg-primary: #F5F5F7;
-  --bg-card: rgba(255, 255, 255, 0.72);
-  --border-glass: rgba(0, 0, 0, 0.06);
+  --text-primary: var(--bloom-ink);
+  --text-secondary: var(--bloom-ink-2);
+  --text-tertiary: var(--bloom-ink-3);
+  --bg-primary: var(--bloom-canvas);
+  --bg-card: var(--bloom-surface);
+  --border-glass: var(--bloom-rule);
   --sidebar-width: 232px;
 
-  /* 表层（surface = 浮起面板/卡片/输入框；glass = 半透明条形玻璃）
-     夜间模式下由 :root.dark 统一给深色值，组件内请勿再写死 #fff */
-  --surface: #FFFFFF;
-  --bg-glass: rgba(255, 255, 255, 0.85);
-  --bg-glass-strong: rgba(255, 255, 255, 0.96);
-  --bg-page-pc: #F2F3F5;
-  --bg-hover: #F7F7FA;
+  /* 表层（surface = 浮起面板/卡片/输入框；glass 旧名统一收敛到 surface） */
+  --surface: var(--bloom-surface);
+  --bg-glass: var(--bloom-surface);
+  --bg-glass-strong: var(--bloom-surface);
+  --bg-page-pc: var(--bloom-canvas);
+  --bg-hover: var(--bloom-surface-hover);
 
   /* ── z-index 分层约定（全局唯一口径，新增浮层请对号入座）──
      --z-sidebar  100  侧边栏（App 壳层）
@@ -68,12 +70,18 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-family: var(--bloom-font-sans);
   background: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.5;
   min-height: 100vh;
   overflow-x: hidden;
+}
+
+/* 全站唯一焦点环口径：键盘可见，鼠标不打扰（原先全项目 0 处 focus-visible） */
+:focus-visible {
+  outline: 2px solid var(--bloom-coral);
+  outline-offset: 2px;
 }
 
 a {
@@ -106,11 +114,12 @@ input, textarea {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: rgba(0, 0, 0, 0.75);
-  color: white;
+  background: var(--bloom-ink);
+  color: var(--bloom-canvas);
   padding: 10px 20px;
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: var(--bloom-r-2);
+  font-size: var(--bloom-fs-body);
+  font-weight: 600;
   z-index: var(--z-toast);
   pointer-events: none;
 }
@@ -127,10 +136,10 @@ html.cdp-lock {
   align-items: center;
   justify-content: center;
   padding: 12px 20px;
-  border-radius: 12px;
+  border-radius: var(--bloom-r-2);
   background: var(--primary);
-  color: #fff;
-  font-size: 14px;
+  color: var(--bloom-canvas);
+  font-size: var(--bloom-fs-body);
   font-weight: 600;
   font-family: inherit;
   border: none;
@@ -146,10 +155,10 @@ html.cdp-lock {
   align-items: center;
   justify-content: center;
   padding: 12px 20px;
-  border-radius: 12px;
+  border-radius: var(--bloom-r-2);
   background: var(--surface);
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--bloom-fs-body);
   font-weight: 600;
   font-family: inherit;
   border: 1px solid var(--border-glass);
@@ -157,50 +166,10 @@ html.cdp-lock {
   transition: background 0.15s;
 }
 
-/* ── 夜间模式令牌（iOS 深色色板）──
-   不用纯黑：页面用近黑深灰，弹层/卡片用更亮的 #1C1C1E 系表达层级；
-   主色与语义色整体提亮降饱和，保证深底上的对比度 */
+/* ── 夜间模式：颜色全部由 bloom.css 的 :root.dark 提供（上面的语义变量引用它，
+   会自动跟着换值），这里只声明配色方案，避免两处各写一套深色值 ── */
 :root.dark {
   color-scheme: dark;
-  --primary: #0A84FF;
-  --primary-light: rgba(10, 132, 255, 0.18);
-  --success: #30D158;
-  --warning: #FF9F0A;
-  --danger: #FF453A;
-
-  --info: #64D2FF;
-  --purple: #BF5AF2;
-  --indigo: #5E5CE6;
-  --teal: #40C8E0;
-  --pink: #FF375F;
-
-  --blue-light: rgba(10, 132, 255, 0.2);
-  --green-light: rgba(48, 209, 88, 0.18);
-  --orange-light: rgba(255, 159, 10, 0.18);
-  --red-light: rgba(255, 69, 58, 0.18);
-  --purple-light: rgba(191, 90, 242, 0.2);
-  --cyan-light: rgba(100, 210, 255, 0.16);
-  --indigo-light: rgba(94, 92, 230, 0.2);
-  --teal-light: rgba(64, 200, 224, 0.16);
-  --pink-light: rgba(255, 55, 95, 0.18);
-
-  --text-primary: #F2F2F7;
-  --text-secondary: rgba(235, 235, 245, 0.62);
-  --text-tertiary: rgba(235, 235, 245, 0.3);
-  --bg-primary: #0F0F12;
-  --bg-card: rgba(30, 30, 34, 0.66);
-  --border-glass: rgba(255, 255, 255, 0.09);
-  --surface: #1C1C1E;
-  --bg-glass: rgba(28, 28, 30, 0.82);
-  --bg-glass-strong: rgba(44, 44, 46, 0.96);
-  --bg-page-pc: #0B0B0D;
-  --bg-hover: rgba(255, 255, 255, 0.08);
-}
-
-/* 深色下 Toast 反色（浅底深字），避免黑底融进页面 */
-:root.dark .toast {
-  background: rgba(242, 242, 247, 0.95);
-  color: #1D1D1F;
 }
 
 @media (min-width: 768px) {
@@ -233,7 +202,7 @@ html.cdp-lock {
 
   /* PC 端统一 hover 反馈 */
   .btn-primary:hover { filter: brightness(1.06); }
-  .btn-plain:hover { background: #F7F7FA; }
+  .btn-plain:hover { background: var(--bg-hover); }
 
   /* 自定义滚动条：PC 下更克制 */
   ::-webkit-scrollbar {

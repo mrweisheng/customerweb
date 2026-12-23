@@ -1,0 +1,174 @@
+/* ============================================================
+   客资管理 · 设计系统 v3 · 单一令牌集（原型用）
+   ------------------------------------------------------------
+   与 v2 的差别：
+   1. 全站只有这一套令牌，不再有 --primary / --text-primary 这类 iOS 遗留变量
+   2. 每个彩色提供三个变量：base（色块/图形）、soft（浅底）、text（文字专用）
+      —— 组件只允许用 soft + text，从根上杜绝「彩色当文字色用」
+   3. 所有文字/背景组合 ≥ 4.5:1（AA），ink-4 / 图形边界 ≥ 3:1
+   4. 字号、圆角、间距全部走阶梯，禁止散值（不再有 10.5px / 11.5px）
+   ============================================================ */
+
+/* 字体：原型阶段用 CDN 演示；生产环境必须自托管子集化文件（见 README 说明） */
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap");
+
+:root {
+  /* ── 画布与表面 ─────────────────────────────────────── */
+  --canvas:          #FBF5EC;   /* 页面底 */
+  --surface:         #FFFFFF;   /* 卡片 */
+  --surface-tinted:  #FFF7E8;   /* 侧边栏 / 次级面 */
+  --surface-sunken:  #F4ECD8;   /* 内嵌块（需求块 / 输入框） */
+  --surface-hover:   #F2E9D5;
+
+  /* ── 墨色梯度 ───────────────────────────────────────── */
+  --ink:    #1A1614;            /* 16.6:1 on canvas */
+  --ink-2:  #4D4541;            /*  8.6:1 */
+  --ink-3:  #6B635B;            /*  5.4:1 —— 次要文字，已从 #8A8278 加深 */
+  --ink-4:  #8F877D;            /*  3.3:1 —— 仅限占位符 / 禁用 / 图形边界 */
+  --ink-on-solid: #FFF7F2;      /* 仅用于 ink 实心底上的文字 */
+
+  /* ── Bloom 6 色：base / soft / text ─────────────────── */
+  --coral:         #FF6B47;
+  --coral-soft:    #FFE9E2;
+  --coral-text:    #A8321A;     /* 5.7:1 on coral-soft */
+  --coral-line:    #FFC9B8;
+
+  --lavender:      #9D7BE3;
+  --lavender-soft: #EFEAF9;
+  --lavender-text: #5334A6;
+  --lavender-line: #D9CDF5;
+
+  --mint:          #2BB07F;
+  --mint-soft:     #E3F5ED;
+  --mint-text:     #14613F;
+  --mint-line:     #BCE6D5;
+
+  --sun:           #F5C95D;
+  --sun-soft:      #FDF3DC;
+  --sun-text:      #7A5409;
+  --sun-line:      #F2DFA8;
+
+  --sky:           #4F9BD9;
+  --sky-soft:      #E6F1FA;
+  --sky-text:      #1A4873;
+  --sky-line:      #C3DDF2;
+
+  --blush:         #F08399;
+  --blush-soft:    #FDEBEF;
+  --blush-text:    #8A2D43;
+  --blush-line:    #F7C9D3;
+
+  /* ── 描边 ───────────────────────────────────────────── */
+  --rule:        rgba(26, 22, 20, .10);
+  --rule-strong: rgba(26, 22, 20, .20);
+
+  /* ── 字体栈（CDN 缺失时逐级回退，不塌成宋体）─────────── */
+  --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --font-sans:    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+
+  /* ── 字号阶梯 ───────────────────────────────────────── */
+  --fs-xs:   12px;   /* 标签 / 说明 */
+  --fs-sm:   13px;   /* 次要正文 */
+  --fs-base: 14px;   /* 正文 */
+  --fs-md:   16px;   /* 强调正文 / 卡片标题 */
+  --fs-lg:   18px;
+  --fs-xl:   22px;
+  --fs-2xl:  28px;   /* KPI 数字 */
+  --fs-3xl:  40px;   /* 页面主标题 */
+
+  /* ── 圆角阶梯 ───────────────────────────────────────── */
+  --r-xs:   6px;
+  --r-sm:   10px;
+  --r-md:   14px;
+  --r-lg:   20px;
+  --r-full: 999px;
+
+  /* ── 间距阶梯 ───────────────────────────────────────── */
+  --sp-1: 4px;   --sp-2: 8px;   --sp-3: 12px;  --sp-4: 16px;
+  --sp-5: 20px;  --sp-6: 24px;  --sp-7: 32px;  --sp-8: 40px;
+  --sp-9: 56px;
+
+  /* ── 阴影 ───────────────────────────────────────────── */
+  --shadow-xs: 0 1px 2px rgba(26, 22, 20, .04);
+  --shadow-sm: 0 2px 8px -2px rgba(26, 22, 20, .08);
+  --shadow-md: 0 12px 28px -12px rgba(26, 22, 20, .18);
+  --shadow-lg: 0 24px 60px -20px rgba(26, 22, 20, .30);
+
+  /* ── 动效 ───────────────────────────────────────────── */
+  --t-fast: 160ms;
+  --t-med:  260ms;
+  --ease:   cubic-bezier(.16, 1, .3, 1);
+
+  /* ── 焦点环（键盘可达性，全站唯一口径）──────────────── */
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--coral);
+
+  /* ── 布局 ───────────────────────────────────────────── */
+  --sb-w:       240px;   /* 侧边栏展开 */
+  --sb-w-min:   64px;    /* 侧边栏折叠 */
+  --main-max:   1440px;  /* 超宽屏收口 */
+  --drawer-w:   620px;
+
+  /* ── 层级 ───────────────────────────────────────────── */
+  --z-sidebar: 10;
+  --z-mask:    90;
+  --z-drawer:  100;
+  --z-toast:   200;
+}
+
+/* ============================================================
+   深色模式：同一套语义变量换值，组件无需写任何 .dark 分支
+   ============================================================ */
+:root.dark {
+  --canvas:          #14110E;
+  --surface:         #1F1A14;
+  --surface-tinted:  #251F18;
+  --surface-sunken:  #1B1813;
+  --surface-hover:   #2C251E;
+
+  --ink:    #F8EFD8;
+  --ink-2:  #C8BDA6;
+  --ink-3:  #9A8F78;   /* 5.9:1 on canvas */
+  --ink-4:  #807660;   /* 3.9:1 */
+  --ink-on-solid: #1A0F08;
+
+  --coral:         #FF8B6B;
+  --coral-soft:    #3A1D15;
+  --coral-text:    #FF9478;
+  --coral-line:    #5C2A1D;
+
+  --lavender:      #B89EF0;
+  --lavender-soft: #2A2038;
+  --lavender-text: #BCA4F3;
+  --lavender-line: #40315C;
+
+  --mint:          #4FCFA0;
+  --mint-soft:     #14301F;
+  --mint-text:     #5FD3A6;
+  --mint-line:     #1E4B31;
+
+  --sun:           #F5D58B;
+  --sun-soft:      #33290F;
+  --sun-text:      #F5D58B;
+  --sun-line:      #51421A;
+
+  --sky:           #7FB8E5;
+  --sky-soft:      #152534;
+  --sky-text:      #8AC0EA;
+  --sky-line:      #213A52;
+
+  --blush:         #F296A8;
+  --blush-soft:    #36191F;
+  --blush-text:    #F296A8;
+  --blush-line:    #552630;
+
+  --rule:        rgba(248, 239, 216, .12);
+  --rule-strong: rgba(248, 239, 216, .24);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, .30);
+  --shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, .40);
+  --shadow-md: 0 12px 28px -12px rgba(0, 0, 0, .60);
+  --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .70);
+
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--coral);
+}

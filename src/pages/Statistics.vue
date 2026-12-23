@@ -1660,9 +1660,9 @@ onUnmounted(() => {
 .ds-item em { font-style: normal; color: var(--text-tertiary); font-size: 11px; width: 38px; text-align: right; }
 .ds-cap { font-size: 10px; font-weight: 600; color: var(--text-tertiary); background: var(--bg-primary); border-radius: 99px; padding: 2px 8px; }
 .ds-seg { display: flex; height: 30px; border-radius: 9px; overflow: hidden; margin-top: 10px; }
-.ds-seg-item { display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; }
-.ds-seg-item.seg-0 { background: #AF52DE; }
-.ds-seg-item.seg-1 { background: #DDC3EF; color: #7A2FA8; }
+.ds-seg-item { display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; color: var(--bloom-ink-on-accent); white-space: nowrap; overflow: hidden; }
+.ds-seg-item.seg-0 { background: var(--bloom-lavender); }
+.ds-seg-item.seg-1 { background: var(--bloom-lavender-soft); color: var(--bloom-lavender-ink); }
 .ds-seg-legend { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--text-tertiary); }
 
 /* ── 明细 ── */
