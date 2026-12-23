@@ -192,6 +192,22 @@ svg { display: block; flex-shrink: 0; }
 .hero-sub { margin-top: var(--sp-3); font-size: var(--fs-md); color: var(--ink-2); }
 .hero-sub b { color: var(--ink); font-weight: 700; }
 
+/* 今日进度：细条 + 已完成比例（数字由脚本写入，不写死） */
+.hero-progress { margin-top: var(--sp-4); max-width: 420px; }
+.hero-progress-bar {
+  height: 6px; border-radius: var(--r-full);
+  background: var(--surface-sunken); overflow: hidden;
+}
+.hero-progress-fill {
+  height: 100%; border-radius: var(--r-full);
+  background: var(--mint);
+  transition: width var(--t-med) var(--ease);
+}
+.hero-progress-cap {
+  margin-top: 6px; display: flex; justify-content: space-between;
+  font-size: var(--fs-xs); color: var(--ink-3);
+}
+
 .hero-kpis { display: grid; grid-template-columns: repeat(3, minmax(148px, 1fr)); gap: var(--sp-3); }
 
 .kpi {
@@ -220,7 +236,7 @@ svg { display: block; flex-shrink: 0; }
 .kpi-cap { margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--ink-3); }
 
 /* ============================================================
-   工具行：搜索 + 筛选 + 排序
+   工具行：搜索 + 排序说明（筛选已由分组承担，不再留重复入口）
    ============================================================ */
 .toolbar {
   display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
@@ -246,20 +262,46 @@ svg { display: block; flex-shrink: 0; }
   padding: 2px 6px; white-space: nowrap;
 }
 
-.chips { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
-.chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 34px; padding: 0 14px;
-  border-radius: var(--r-full);
-  border: 1px solid var(--rule); background: var(--surface);
-  font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2);
-  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+/* ============================================================
+   分组：待回访在前（默认展开），已完成在后（默认折叠）
+   颜色只在色点、计数底色上出现；标题与说明一律用墨色
+   ============================================================ */
+.group { margin-top: var(--sp-5); }
+.group:first-child { margin-top: 0; }
+.group-head {
+  display: flex; align-items: center; gap: var(--sp-3);
+  width: 100%; padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--surface); border: 1px solid var(--rule);
+  text-align: left;
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
-.chip:hover { border-color: var(--ink-4); color: var(--ink); }
-.chip .cnt { font-family: var(--font-mono); font-size: var(--fs-xs); opacity: .7; }
-.chip.is-on { background: var(--ink); color: var(--canvas); border-color: transparent; }
-.chip--warn.is-on { background: var(--sun); color: #1A1614; }     /* 11.5:1 */
-.chip--dang.is-on { background: var(--coral); color: #1A1614; }   /*  6.4:1 */
+.group-head:hover { background: var(--surface-tinted); border-color: var(--rule-strong); }
+.group-dot {
+  width: 8px; height: 8px; flex-shrink: 0;
+  border-radius: var(--r-full); background: var(--group, var(--ink-4));
+}
+.group-title { font-size: var(--fs-md); font-weight: 700; color: var(--ink); }
+.group-count {
+  font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700;
+  padding: 1px 8px; border-radius: var(--r-full);
+  background: var(--group-soft, var(--surface-sunken));
+  color: var(--group-text, var(--ink-2));
+}
+.group-hint { font-size: var(--fs-xs); color: var(--ink-3); }
+.group-chevron {
+  margin-left: auto; color: var(--ink-3);
+  transition: transform var(--t-fast) var(--ease);
+}
+.group.is-collapsed .group-chevron { transform: rotate(-90deg); }
+.group.is-collapsed .group-body { display: none; }
+.group-body { margin-top: var(--sp-3); }
+
+.group--overdue { --group: var(--coral);    --group-soft: var(--coral-soft);    --group-text: var(--coral-text); }
+.group--need    { --group: var(--sun);      --group-soft: var(--sun-soft);      --group-text: var(--sun-text); }
+.group--none    { --group: var(--lavender); --group-soft: var(--lavender-soft); --group-text: var(--lavender-text); }
+.group--recent  { --group: var(--mint);     --group-soft: var(--mint-soft);     --group-text: var(--mint-text); }
+.group--today   { --group: var(--mint);     --group-soft: var(--mint-soft);     --group-text: var(--mint-text); }
 
 .sort-hint {
   margin-left: auto;

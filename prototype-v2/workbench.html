@@ -99,6 +99,14 @@
           <div class="hero-eyebrow" id="heroDate">—</div>
           <h1 class="hero-title" id="heroTitle">早上好，小李</h1>
           <p class="hero-sub" id="heroSub">—</p>
+          <!-- 今日进度：把「今天做了什么 / 还剩多少」变成一眼可读的进度 -->
+          <div class="hero-progress">
+            <div class="hero-progress-bar"><div class="hero-progress-fill" id="progressFill" style="width:0%"></div></div>
+            <div class="hero-progress-cap">
+              <span>今日回访进度</span>
+              <span class="font-mono" id="progressCap">0 / 0</span>
+            </div>
+          </div>
         </div>
         <div class="hero-kpis">
           <div class="kpi kpi--coral">
@@ -126,19 +134,14 @@
           <input id="search" type="search" placeholder="搜索客户姓名、需求或线索日期（如 0918）" autocomplete="off">
           <span class="kbd">Ctrl K</span>
         </label>
-        <div class="chips" role="tablist" aria-label="客户筛选">
-          <button class="chip is-on" data-filter="all" type="button">全部 <span class="cnt" id="cntAll">0</span></button>
-          <button class="chip chip--warn" data-filter="need" type="button">需回访 <span class="cnt" id="cntNeed">0</span></button>
-          <button class="chip chip--dang" data-filter="none" type="button">未回访 <span class="cnt" id="cntNone">0</span></button>
-        </div>
         <div class="sort-hint">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-          按最久未回访排序
+          组内按最久未回访排序
         </div>
       </div>
 
-      <!-- 客户卡网格（JS 渲染） -->
-      <div class="cust-grid" id="grid"></div>
+      <!-- 分组列表（JS 渲染）：待回访在前、默认展开；已完成在后、默认折叠 -->
+      <div id="groups"></div>
 
     </div>
   </main>
@@ -188,7 +191,9 @@
 
 <script>
 /* ============================================================
-   原型数据：12 位重点客户，覆盖长文本 / 空需求 / 未回访 / 已成交
+   原型数据：30 位重点客户
+   分布对齐线上真实口径（今天 9 / 1-7 天 3 / 8-30 天 9 / 超过 30 天 6 / 从未联系 3），
+   覆盖长文本 / 空需求 / 未回访 / 已成交；days = 距离上次接触的天数
    ============================================================ */
 const CUSTOMERS = [
   { id: 1, name: '王嘉怡', lead: '0918', leadFull: '2026-09-18', days: 2, need: '婚期明年三月，预算 30-50 万，需要定制西装三套、伴郎服两套；目前还在比较面料和工艺，倾向 Loro Piana。',
@@ -260,17 +265,108 @@ const CUSTOMERS = [
     last: { type: 'followup', text: '对方表示年底再谈，暂时搁置' },
     timeline: [{ type: 'followup', tag: '跟进', time: '11-17 16:00', text: '对方表示年底再谈，暂时搁置。' }],
     visits: [], deals: [] },
+
+  /* ── 今天已回访（9）────────────────────────────────── */
+  { id: 13, name: '陈志豪', lead: '0921', leadFull: '2026-09-21', days: 0, need: '两地牌新办，商务车用途，走深圳湾口岸；已报价 8.8 万。',
+    last: { type: 'followup', text: '微信确认报价，约本周到店签委托' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '12-23 10:20', text: '微信确认报价，约本周到店签委托。' }],
+    visits: [], deals: [] },
+  { id: 14, name: '李嘉欣', lead: '0919', leadFull: '2026-09-19', days: 0, need: '车辆置换，预算 60 万，在看埃尔法 / 威尔法。',
+    last: { type: 'visit', text: '到店试驾威尔法，倾向白色' },
+    timeline: [{ type: 'visit', tag: '到店', time: '12-23 14:05', text: '到店试驾威尔法，倾向白色，暂无置换计划。' }],
+    visits: [{ date: '12-23', deal: false, desc: '试驾威尔法，未成交' }], deals: [] },
+  { id: 15, name: '黄子轩', lead: '0916', leadFull: '2026-09-16', days: 0, need: '香港移民（高才通 A 类），配偶在港工作。',
+    last: { type: 'followup', text: '已发材料清单，对方今晚补齐' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '12-23 09:40', text: '已发材料清单，对方今晚补齐。' }],
+    visits: [], deals: [] },
+  { id: 16, name: '张伟强', lead: '0912', leadFull: '2026-09-12', days: 0, need: '两地牌续期 + 车辆保险打包，希望一并处理。',
+    last: { type: 'followup', text: '电话确认车牌号，续期材料已齐' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '12-23 11:30', text: '电话确认车牌号，续期材料已齐。' }],
+    visits: [], deals: [] },
+  { id: 17, name: '刘美玲', lead: '0909', leadFull: '2026-09-09', days: 0, need: '综合：两地牌 + 子女教育规划，已出方案初稿。',
+    last: { type: 'visit', text: '到店详谈，已出方案初稿' },
+    timeline: [{ type: 'visit', tag: '到店', time: '12-23 16:20', text: '到店详谈，已出方案初稿，客户基本认可。' }],
+    visits: [{ date: '12-23', deal: false, desc: '详谈方案，未签约' }], deals: [] },
+  { id: 18, name: '吴建平', lead: '0906', leadFull: '2026-09-06', days: 0, need: '平行进口 2026 款霸道，黑色，预算 70 万。',
+    last: { type: 'followup', text: '微信发了配置单与报价' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '12-23 15:10', text: '微信发了配置单与报价。' }],
+    visits: [], deals: [] },
+  { id: 19, name: '林国栋', lead: '0902', leadFull: '2026-09-02', days: 0, need: '两地牌新办（港车北上），口岸意向深圳湾。',
+    last: { type: 'followup', text: '已确认口岸意向为深圳湾' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '12-23 13:25', text: '已确认口岸意向为深圳湾。' }],
+    visits: [], deals: [] },
+  { id: 20, name: '郑家豪', lead: '0828', leadFull: '2026-08-28', days: 0, need: '香港移民（优才续签），需提醒时间线。',
+    last: { type: 'followup', text: '提醒续签时间线，对方认可' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '12-23 17:05', text: '提醒续签时间线，对方认可。' }],
+    visits: [], deals: [] },
+  { id: 21, name: '梁婉婷', lead: '0826', leadFull: '2026-08-26', days: 0, need: '车辆保养 + 保险续保，顺便了解新车。',
+    last: { type: 'visit', text: '到店做保养，顺便看了新车' },
+    timeline: [{ type: 'visit', tag: '到店', time: '12-23 10:50', text: '到店做保养，顺便看了新车。' }],
+    visits: [{ date: '12-23', deal: false, desc: '保养 + 续保' }], deals: [] },
+
+  /* ── 8-30 天未联系（新增 6 位）────────────────────── */
+  { id: 22, name: '何俊宇', lead: '0824', leadFull: '2026-08-24', days: 9, need: '',
+    last: { type: 'followup', text: '微信问了报价，暂无回复' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '12-14 15:30', text: '微信问了报价，暂无回复。' }],
+    visits: [], deals: [] },
+  { id: 23, name: '谢志明', lead: '0821', leadFull: '2026-08-21', days: 12, need: '车辆置换，预算 80 万，旧车 2019 款。',
+    last: { type: 'followup', text: '已发车型对比表，等待回复' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '12-11 09:50', text: '已发车型对比表，等待回复。' }],
+    visits: [], deals: [] },
+  { id: 24, name: '苏晓彤', lead: '0818', leadFull: '2026-08-18', days: 16, need: '',
+    last: { type: 'followup', text: '电话未接，已发短信说明来意' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '12-07 17:05', text: '电话未接，已发短信说明来意。' }],
+    visits: [], deals: [] },
+  { id: 25, name: '冯伟杰', lead: '0814', leadFull: '2026-08-14', days: 21, need: '两地牌续期，需在到期前 30 天办理。',
+    last: { type: 'followup', text: '对方出差，约定回深后联系' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '12-02 11:20', text: '对方出差，约定回深后联系。' }],
+    visits: [], deals: [] },
+  { id: 26, name: '邓嘉豪', lead: '0811', leadFull: '2026-08-11', days: 25, need: '',
+    last: { type: 'followup', text: '发了报价单，对方在比价' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '11-28 16:40', text: '发了报价单，对方在比价。' }],
+    visits: [], deals: [] },
+  { id: 27, name: '曹敏仪', lead: '0807', leadFull: '2026-08-07', days: 28, need: '',
+    last: { type: 'followup', text: '已发资料包，约下周电话沟通' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '11-25 10:30', text: '已发资料包，约下周电话沟通。' }],
+    visits: [], deals: [] },
+
+  /* ── 超过 30 天未联系（新增 3 位）──────────────────── */
+  { id: 28, name: '彭子健', lead: '0804', leadFull: '2026-08-04', days: 38, need: '两地牌新办，商务车用途。',
+    last: { type: 'followup', text: '电话未接' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '11-15 14:15', text: '电话未接。' }],
+    visits: [], deals: [] },
+  { id: 29, name: '蔡文杰', lead: '0802', leadFull: '2026-08-02', days: 52, need: '',
+    last: { type: 'followup', text: '上次通话对方在忙' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '11-01 16:00', text: '上次通话对方在忙。' }],
+    visits: [], deals: [] },
+  { id: 30, name: '潘丽华', lead: '0730', leadFull: '2026-07-30', days: 71, need: '',
+    last: { type: 'followup', text: '对方表示年底再谈' },
+    timeline: [{ type: 'followup', tag: '跟进', time: '10-13 15:40', text: '对方表示年底再谈。' }],
+    visits: [], deals: [] },
 ];
 
-/* ── 回访状态：与线上口径一致（≤7 天正常 / ≤30 天提醒 / >30 天告警 / 未回访）── */
+/* ── 回访状态：与线上口径一致（今天 / ≤7 天正常 / ≤30 天提醒 / >30 天告警 / 未回访）──
+   key 同时就是分组键：overdue / need / none / recent / today */
 function visitStatus(days) {
   if (days === null) return { text: '未回访', tone: 'lavender', key: 'none' };
-  if (days <= 7)  return { text: days + ' 天前', tone: 'mint', key: 'ok' };
-  if (days <= 30) return { text: days + ' 天前', tone: 'sun', key: 'need' };
-  return { text: days + ' 天前', tone: 'coral', key: 'need' };
+  if (days === 0)   return { text: '今天', tone: 'mint', key: 'today' };
+  if (days === 1)   return { text: '昨天', tone: 'mint', key: 'recent' };
+  if (days <= 7)    return { text: days + ' 天前', tone: 'mint', key: 'recent' };
+  if (days <= 30)   return { text: days + ' 天前', tone: 'sun', key: 'need' };
+  return { text: days + ' 天前', tone: 'coral', key: 'overdue' };
 }
 
-const state = { filter: 'all', keyword: '', active: null, action: null, tab: 'timeline', lastFocus: null };
+/* ── 分组：待回访在前（默认展开），已完成在后（默认折叠）── */
+const GROUPS = [
+  { key: 'overdue', title: '超过 30 天未联系', hint: '最久未联系优先', open: true },
+  { key: 'need',    title: '8-30 天未联系',   hint: '该回访了',       open: true },
+  { key: 'none',    title: '从未联系',        hint: '标重点后还没接触过', open: true },
+  { key: 'recent',  title: '7 天内已联系',    hint: '暂时不用回访',   open: false },
+  { key: 'today',   title: '今天已回访',      hint: '今天的成果',     open: false },
+];
+
+const state = { keyword: '', open: {}, active: null, action: null, tab: 'timeline', lastFocus: null };
+GROUPS.forEach((g) => { state.open[g.key] = g.open; });
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -282,10 +378,11 @@ const ICON = {
   star: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>',
   copy: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   check: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  chevron: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
   empty: '<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>',
 };
 
-/* ── 顶部：日期 / 问候 / KPI（KPI 由数据算出，不是写死的）── */
+/* ── 顶部：日期 / 问候 / 今日进度 / KPI（全部由数据算出，不是写死的）── */
 function renderHero() {
   const now = new Date();
   const wk = ['日', '一', '二', '三', '四', '五', '六'][now.getDay()];
@@ -294,48 +391,31 @@ function renderHero() {
   const greet = h < 6 ? '凌晨好' : h < 12 ? '早上好' : h < 14 ? '中午好' : h < 18 ? '下午好' : '晚上好';
   $('#heroTitle').textContent = `${greet}，小李`;
 
-  const need = CUSTOMERS.filter((c) => visitStatus(c.days).key === 'need');
-  const none = CUSTOMERS.filter((c) => c.days === null);
-  const oldest = need.reduce((m, c) => Math.max(m, c.days), 0);
-  $('#heroSub').innerHTML = `今天有 <b>${need.length}</b> 位需要回访，最久的一位已经 <b>${oldest}</b> 天没联系。`;
+  const count = (k) => CUSTOMERS.filter((c) => visitStatus(c.days).key === k).length;
+  const today = count('today');
+  const need = count('need') + count('overdue');   // 超过 7 天未跟进
+  const none = count('none');                     // 从未联系
+  const pending = need + none;                     // 今天还要回访的
+  const pool = today + pending;                    // 今日任务池（7 天内已联系的不算任务）
+
+  $('#heroSub').innerHTML = `今天已回访 <b>${today}</b> 位 · 还有 <b>${pending}</b> 位待回访`;
+  $('#progressFill').style.width = (pool ? Math.round(today / pool * 100) : 0) + '%';
+  $('#progressCap').textContent = `${today} / ${pool}`;
 
   $('#kpiAll').textContent = CUSTOMERS.length;
-  $('#kpiNeed').textContent = need.length;
-  $('#kpiNone').textContent = none.length;
-  $('#cntAll').textContent = CUSTOMERS.length;
-  $('#cntNeed').textContent = need.length;
-  $('#cntNone').textContent = none.length;
+  $('#kpiNeed').textContent = need;
+  $('#kpiNone').textContent = none;
   $('#navCount').textContent = CUSTOMERS.length;
 }
 
 /* ── 客户卡 ─────────────────────────────────────────── */
-function visibleCustomers() {
-  const kw = state.keyword.trim().toLowerCase();
-  return CUSTOMERS.filter((c) => {
-    const st = visitStatus(c.days);
-    if (state.filter === 'need' && st.key !== 'need') return false;
-    if (state.filter === 'none' && st.key !== 'none') return false;
-    if (!kw) return true;
-    return (c.name + c.need + c.lead).toLowerCase().includes(kw);
-  });
-}
-
-function renderGrid() {
-  const list = visibleCustomers();
-  const grid = $('#grid');
-  if (!list.length) {
-    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${ICON.empty}
-      <div class="empty-title">没有匹配的客户</div>
-      <div class="empty-desc">换个筛选条件，或清空搜索关键词</div></div>`;
-    return;
-  }
-  grid.innerHTML = list.map((c) => {
-    const st = visitStatus(c.days);
-    const act = c.last
-      ? `<span class="tag ${c.last.type === 'visit' ? 'tag--mint' : 'tag--sky'}">${c.last.type === 'visit' ? '到店' : '跟进'}</span>
-         <span class="cust-act-text">${esc(c.last.text)}</span>`
-      : '<span class="cust-act-text">还没有任何跟进记录</span>';
-    return `
+function cardHTML(c) {
+  const st = visitStatus(c.days);
+  const act = c.last
+    ? `<span class="tag ${c.last.type === 'visit' ? 'tag--mint' : 'tag--sky'}">${c.last.type === 'visit' ? '到店' : '跟进'}</span>
+       <span class="cust-act-text">${esc(c.last.text)}</span>`
+    : '<span class="cust-act-text">还没有任何跟进记录</span>';
+  return `
     <button class="cust" type="button" data-id="${c.id}">
       <div class="cust-head">
         <div class="avatar" aria-hidden="true">${esc(c.name.slice(0, 1))}</div>
@@ -354,7 +434,36 @@ function renderGrid() {
       </div>
       <div class="cust-act">${act}</div>
     </button>`;
+}
+
+/* ── 分组列表：待回访在前、默认展开；已完成在后、默认折叠 ── */
+function renderGroups() {
+  const kw = state.keyword.trim().toLowerCase();
+  const matched = CUSTOMERS.filter((c) => !kw || (c.name + c.need + c.lead).toLowerCase().includes(kw));
+  const box = $('#groups');
+  const html = GROUPS.map((g) => {
+    const items = matched
+      .filter((c) => visitStatus(c.days).key === g.key)
+      .sort((a, b) => (b.days ?? -1) - (a.days ?? -1));     // 组内：最久未联系优先
+    if (!items.length) return '';
+    const open = kw ? true : state.open[g.key];              // 搜索时全部展开，避免结果被折叠藏住
+    return `
+    <section class="group group--${g.key} ${open ? '' : 'is-collapsed'}">
+      <button class="group-head" type="button" data-toggle="${g.key}" aria-expanded="${open}">
+        <span class="group-dot" aria-hidden="true"></span>
+        <span class="group-title">${g.title}</span>
+        <span class="group-count">${items.length}</span>
+        <span class="group-hint">${g.hint}</span>
+        <span class="group-chevron" aria-hidden="true">${ICON.chevron}</span>
+      </button>
+      <div class="group-body">
+        <div class="cust-grid">${items.map(cardHTML).join('')}</div>
+      </div>
+    </section>`;
   }).join('');
+  box.innerHTML = html || `<div class="empty">${ICON.empty}
+      <div class="empty-title">没有匹配的客户</div>
+      <div class="empty-desc">换个关键词试试</div></div>`;
 }
 
 /* ── 详情抽屉 ───────────────────────────────────────── */
@@ -489,7 +598,15 @@ function toast(msg) {
 }
 
 /* ── 事件绑定 ───────────────────────────────────────── */
-$('#grid').addEventListener('click', (e) => {
+$('#groups').addEventListener('click', (e) => {
+  const head = e.target.closest('[data-toggle]');
+  if (head) {
+    const k = head.dataset.toggle;
+    state.open[k] = !state.open[k];
+    renderGroups();
+    $(`[data-toggle="${k}"]`)?.focus();     // 重渲染后把焦点还给同一个分组头
+    return;
+  }
   const copy = e.target.closest('[data-copy]');
   if (copy) {
     e.stopPropagation();
@@ -506,18 +623,11 @@ $('#grid').addEventListener('click', (e) => {
   if (card) openDrawer(Number(card.dataset.id));
 });
 
-$('#grid').addEventListener('keydown', (e) => {
+$('#groups').addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-copy]')) { e.preventDefault(); e.target.click(); }
 });
 
-document.querySelectorAll('.chip').forEach((chip) => chip.addEventListener('click', () => {
-  document.querySelectorAll('.chip').forEach((c) => c.classList.remove('is-on'));
-  chip.classList.add('is-on');
-  state.filter = chip.dataset.filter;
-  renderGrid();
-}));
-
-$('#search').addEventListener('input', (e) => { state.keyword = e.target.value; renderGrid(); });
+$('#search').addEventListener('input', (e) => { state.keyword = e.target.value; renderGroups(); });
 
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#search').focus(); }
@@ -593,7 +703,7 @@ syncProtoH();
 new ResizeObserver(syncProtoH).observe(protoBar);
 
 renderHero();
-renderGrid();
+renderGroups();
 </script>
 </body>
 </html>

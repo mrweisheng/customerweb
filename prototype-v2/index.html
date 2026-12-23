@@ -66,7 +66,7 @@
     <a class="page-card" href="workbench.html">
       <span class="tag tag--mint">已完成</span>
       <div class="page-title">A · 工作台 + 客户详情</div>
-      <div class="page-desc">侧边栏可折叠、Hero + KPI、筛选搜索、12 张客户卡、右侧详情抽屉（时间线 / 到店 / 成交 / 内联表单）。</div>
+      <div class="page-desc">侧边栏可折叠、Hero + 今日进度 + KPI、分组列表（30 位重点客户按回访状态分 5 组）、右侧详情抽屉（时间线 / 到店 / 成交 / 内联表单）。</div>
     </a>
     <div class="page-card is-todo">
       <span class="tag tag--sun">待确认后制作</span>
@@ -86,6 +86,8 @@
     <li><b>统一图标</b><span>侧边栏 logo 换成客户档案卡，emoji 📍💬💰 换成线性 SVG，全站同一套线宽。</span></li>
     <li><b>键盘可达</b><span>全站统一焦点环；抽屉支持 Esc 关闭并把焦点还给原卡片。</span></li>
     <li><b>字号圆角走阶梯</b><span>不再出现 10.5px / 11.5px 这类散值。</span></li>
+    <li><b>列表按回访状态分组</b><span>过去 30 位重点客户平铺成一张网格，回访完只是沉到最底部。现在分成「超过 30 天 / 8-30 天 / 从未联系 / 7 天内 / 今天已回访」五组：待回访默认展开、已完成默认折叠，顶部加今日回访进度；筛选 chip 与分组重复，已移除。</span></li>
+    <li><b>状态文案与颜色分级</b><span>「0 天前」改为「今天」、「1 天」改为「昨天」；8-30 天与超过 30 天不再共用一个颜色（原来都是日光黄）。</span></li>
   </ul>
 
   <p class="foot">零依赖、零构建，双击 HTML 即可查看。顶部控制条可切换 1440 / 1024 / 自适应与浅色 / 深色。</p>
